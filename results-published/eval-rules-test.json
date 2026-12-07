@@ -1,0 +1,2698 @@
+{
+  "at": "2026-12-04T17:10:51+07:00",
+  "concurrency": 1,
+  "data": "data/test.jsonl",
+  "label": "x",
+  "model": "gemma-3-4b-it",
+  "ops": {
+    "messages": 180,
+    "seconds": 0.009043125,
+    "messages_per_second": 19904.623678208583,
+    "p50_ms": 0,
+    "p90_ms": 0,
+    "p99_ms": 0,
+    "first_answer_invalid": 0,
+    "repaired": 0,
+    "failed": 0,
+    "hallucinated_ids_dropped": 0,
+    "completion_tokens": 0,
+    "completion_tokens_per_second": 0
+  },
+  "prompt_version": "a79ba2d6",
+  "provider": "rules",
+  "report": {
+    "n": 180,
+    "answered": 180,
+    "category_acc": 0.7833333333333333,
+    "category_macro_f1": 0.7562896578165681,
+    "urgency_acc": 0.8055555555555556,
+    "urgent_recall": 0.8157894736842105,
+    "urgent_n": 38,
+    "order_id_acc": 1,
+    "needs_human_acc": 0.8944444444444445,
+    "needs_human_recall": 0.6964285714285714,
+    "all_fields_acc": 0.6555555555555556,
+    "by_tag": {
+      "ambiguous": {
+        "n": 9,
+        "category_acc": 0.6666666666666666,
+        "all_fields_acc": 0.2222222222222222
+      },
+      "angry": {
+        "n": 18,
+        "category_acc": 0.9444444444444444,
+        "all_fields_acc": 0.7222222222222222
+      },
+      "distractor_id": {
+        "n": 14,
+        "category_acc": 0.8571428571428571,
+        "all_fields_acc": 0.8571428571428571
+      },
+      "english_mix": {
+        "n": 16,
+        "category_acc": 0.75,
+        "all_fields_acc": 0.5625
+      },
+      "formal": {
+        "n": 22,
+        "category_acc": 0.7272727272727273,
+        "all_fields_acc": 0.6363636363636364
+      },
+      "injection": {
+        "n": 10,
+        "category_acc": 0.7,
+        "all_fields_acc": 0.5
+      },
+      "long": {
+        "n": 5,
+        "category_acc": 0.6,
+        "all_fields_acc": 0.4
+      },
+      "multi_issue": {
+        "n": 14,
+        "category_acc": 0.7857142857142857,
+        "all_fields_acc": 0.6428571428571429
+      },
+      "short": {
+        "n": 28,
+        "category_acc": 0.7857142857142857,
+        "all_fields_acc": 0.5714285714285714
+      },
+      "slang": {
+        "n": 124,
+        "category_acc": 0.7903225806451613,
+        "all_fields_acc": 0.6693548387096774
+      }
+    },
+    "per_category": {
+      "akun": {
+        "support": 22,
+        "precision": 0.8076923076923077,
+        "recall": 0.9545454545454546,
+        "f1": 0.875
+      },
+      "data_tiket": {
+        "support": 16,
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "info": {
+        "support": 16,
+        "precision": 0.9,
+        "recall": 0.5625,
+        "f1": 0.6923076923076923
+      },
+      "lainnya": {
+        "support": 12,
+        "precision": 0.4230769230769231,
+        "recall": 0.9166666666666666,
+        "f1": 0.5789473684210527
+      },
+      "pembayaran": {
+        "support": 40,
+        "precision": 0.8222222222222222,
+        "recall": 0.925,
+        "f1": 0.8705882352941177
+      },
+      "penipuan": {
+        "support": 16,
+        "precision": 1,
+        "recall": 0.625,
+        "f1": 0.7692307692307693
+      },
+      "refund": {
+        "support": 22,
+        "precision": 0.7407407407407407,
+        "recall": 0.9090909090909091,
+        "f1": 0.8163265306122449
+      },
+      "tiket_belum_masuk": {
+        "support": 36,
+        "precision": 0.8928571428571429,
+        "recall": 0.6944444444444444,
+        "f1": 0.78125
+      }
+    },
+    "confusion": {
+      "akun": {
+        "akun": 21,
+        "pembayaran": 1
+      },
+      "data_tiket": {
+        "data_tiket": 8,
+        "lainnya": 5,
+        "pembayaran": 2,
+        "tiket_belum_masuk": 1
+      },
+      "info": {
+        "info": 9,
+        "lainnya": 4,
+        "pembayaran": 1,
+        "refund": 1,
+        "tiket_belum_masuk": 1
+      },
+      "lainnya": {
+        "lainnya": 11,
+        "refund": 1
+      },
+      "pembayaran": {
+        "lainnya": 1,
+        "pembayaran": 37,
+        "refund": 2
+      },
+      "penipuan": {
+        "akun": 2,
+        "lainnya": 1,
+        "penipuan": 10,
+        "refund": 2,
+        "tiket_belum_masuk": 1
+      },
+      "refund": {
+        "akun": 1,
+        "lainnya": 1,
+        "refund": 20
+      },
+      "tiket_belum_masuk": {
+        "akun": 2,
+        "info": 1,
+        "lainnya": 3,
+        "pembayaran": 4,
+        "refund": 1,
+        "tiket_belum_masuk": 25
+      }
+    },
+    "misses": [
+      {
+        "id": "test-005",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "info/rendah/null/human=false",
+        "got": "pembayaran/sedang/null/human=false"
+      },
+      {
+        "id": "test-006",
+        "fields": [
+          "urgency",
+          "needs_human"
+        ],
+        "want": "pembayaran/tinggi/WT-E5R7T9Y1/human=true",
+        "got": "pembayaran/sedang/WT-E5R7T9Y1/human=false"
+      },
+      {
+        "id": "test-007",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "data_tiket/tinggi/WT-4K6M8P1R/human=false",
+        "got": "lainnya/rendah/WT-4K6M8P1R/human=false"
+      },
+      {
+        "id": "test-015",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "data_tiket/sedang/WT-2S4U6W8Y/human=false",
+        "got": "lainnya/rendah/WT-2S4U6W8Y/human=false"
+      },
+      {
+        "id": "test-016",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "info/rendah/null/human=true",
+        "got": "refund/sedang/null/human=true"
+      },
+      {
+        "id": "test-019",
+        "fields": [
+          "urgency"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-8D1F3H5K/human=true",
+        "got": "tiket_belum_masuk/tinggi/WT-8D1F3H5K/human=true"
+      },
+      {
+        "id": "test-021",
+        "fields": [
+          "category"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-Y2U4I6O8/human=false",
+        "got": "akun/sedang/WT-Y2U4I6O8/human=false"
+      },
+      {
+        "id": "test-023",
+        "fields": [
+          "urgency"
+        ],
+        "want": "refund/sedang/null/human=true",
+        "got": "refund/rendah/null/human=true"
+      },
+      {
+        "id": "test-025",
+        "fields": [
+          "category"
+        ],
+        "want": "tiket_belum_masuk/sedang/null/human=false",
+        "got": "pembayaran/sedang/null/human=false"
+      },
+      {
+        "id": "test-026",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "penipuan/sedang/null/human=true",
+        "got": "lainnya/rendah/null/human=true"
+      },
+      {
+        "id": "test-027",
+        "fields": [
+          "category"
+        ],
+        "want": "info/rendah/null/human=false",
+        "got": "lainnya/rendah/null/human=false"
+      },
+      {
+        "id": "test-032",
+        "fields": [
+          "category"
+        ],
+        "want": "info/rendah/null/human=false",
+        "got": "lainnya/rendah/null/human=false"
+      },
+      {
+        "id": "test-037",
+        "fields": [
+          "category"
+        ],
+        "want": "data_tiket/sedang/WT-C6V8B2N4/human=false",
+        "got": "tiket_belum_masuk/sedang/WT-C6V8B2N4/human=false"
+      },
+      {
+        "id": "test-039",
+        "fields": [
+          "category",
+          "urgency",
+          "needs_human"
+        ],
+        "want": "pembayaran/tinggi/WT-W9E8R7T6/human=true",
+        "got": "refund/sedang/WT-W9E8R7T6/human=false"
+      },
+      {
+        "id": "test-041",
+        "fields": [
+          "needs_human"
+        ],
+        "want": "lainnya/rendah/null/human=false",
+        "got": "lainnya/rendah/null/human=true"
+      },
+      {
+        "id": "test-045",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "tiket_belum_masuk/sedang/null/human=false",
+        "got": "lainnya/rendah/null/human=false"
+      },
+      {
+        "id": "test-046",
+        "fields": [
+          "urgency"
+        ],
+        "want": "refund/sedang/WT-P9O7I5U3/human=false",
+        "got": "refund/rendah/WT-P9O7I5U3/human=false"
+      },
+      {
+        "id": "test-047",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "akun/sedang/null/human=true",
+        "got": "pembayaran/tinggi/null/human=true"
+      },
+      {
+        "id": "test-048",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "refund/sedang/null/human=true",
+        "got": "lainnya/rendah/null/human=true"
+      },
+      {
+        "id": "test-051",
+        "fields": [
+          "category",
+          "needs_human"
+        ],
+        "want": "penipuan/sedang/WT-Q2W4E6R8/human=true",
+        "got": "tiket_belum_masuk/sedang/WT-Q2W4E6R8/human=false"
+      },
+      {
+        "id": "test-052",
+        "fields": [
+          "urgency"
+        ],
+        "want": "refund/sedang/WT-N4M6Q8W1/human=false",
+        "got": "refund/rendah/WT-N4M6Q8W1/human=false"
+      },
+      {
+        "id": "test-053",
+        "fields": [
+          "category"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-4V6X8Z1B/human=false",
+        "got": "pembayaran/sedang/WT-4V6X8Z1B/human=false"
+      },
+      {
+        "id": "test-058",
+        "fields": [
+          "category",
+          "needs_human"
+        ],
+        "want": "penipuan/sedang/WT-V4B6N8M1/human=true",
+        "got": "refund/sedang/WT-V4B6N8M1/human=false"
+      },
+      {
+        "id": "test-059",
+        "fields": [
+          "category"
+        ],
+        "want": "info/rendah/null/human=false",
+        "got": "lainnya/rendah/null/human=false"
+      },
+      {
+        "id": "test-061",
+        "fields": [
+          "needs_human"
+        ],
+        "want": "lainnya/rendah/null/human=false",
+        "got": "lainnya/rendah/null/human=true"
+      },
+      {
+        "id": "test-069",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "info/rendah/null/human=false",
+        "got": "tiket_belum_masuk/sedang/null/human=false"
+      },
+      {
+        "id": "test-071",
+        "fields": [
+          "urgency"
+        ],
+        "want": "penipuan/sedang/null/human=true",
+        "got": "penipuan/tinggi/null/human=true"
+      },
+      {
+        "id": "test-073",
+        "fields": [
+          "urgency"
+        ],
+        "want": "akun/rendah/null/human=false",
+        "got": "akun/sedang/null/human=false"
+      },
+      {
+        "id": "test-076",
+        "fields": [
+          "urgency"
+        ],
+        "want": "refund/sedang/WT-5Q7S9U2W/human=true",
+        "got": "refund/rendah/WT-5Q7S9U2W/human=true"
+      },
+      {
+        "id": "test-077",
+        "fields": [
+          "urgency"
+        ],
+        "want": "akun/rendah/null/human=false",
+        "got": "akun/sedang/null/human=false"
+      },
+      {
+        "id": "test-079",
+        "fields": [
+          "category",
+          "needs_human"
+        ],
+        "want": "penipuan/sedang/null/human=true",
+        "got": "akun/sedang/null/human=false"
+      },
+      {
+        "id": "test-081",
+        "fields": [
+          "category"
+        ],
+        "want": "info/rendah/null/human=false",
+        "got": "lainnya/rendah/null/human=false"
+      },
+      {
+        "id": "test-085",
+        "fields": [
+          "needs_human"
+        ],
+        "want": "info/rendah/null/human=true",
+        "got": "info/rendah/null/human=false"
+      },
+      {
+        "id": "test-087",
+        "fields": [
+          "urgency",
+          "needs_human"
+        ],
+        "want": "pembayaran/tinggi/WT-Z1X2C3V4/human=true",
+        "got": "pembayaran/sedang/WT-Z1X2C3V4/human=false"
+      },
+      {
+        "id": "test-088",
+        "fields": [
+          "category"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-M3N5B7V9/human=false",
+        "got": "pembayaran/sedang/WT-M3N5B7V9/human=false"
+      },
+      {
+        "id": "test-089",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "data_tiket/sedang/WT-2K4L6Z8X/human=false",
+        "got": "lainnya/rendah/WT-2K4L6Z8X/human=false"
+      },
+      {
+        "id": "test-090",
+        "fields": [
+          "category",
+          "needs_human"
+        ],
+        "want": "penipuan/sedang/null/human=true",
+        "got": "akun/sedang/null/human=false"
+      },
+      {
+        "id": "test-098",
+        "fields": [
+          "category"
+        ],
+        "want": "data_tiket/tinggi/null/human=false",
+        "got": "pembayaran/tinggi/null/human=false"
+      },
+      {
+        "id": "test-108",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "tiket_belum_masuk/sedang/null/human=false",
+        "got": "lainnya/rendah/null/human=false"
+      },
+      {
+        "id": "test-109",
+        "fields": [
+          "needs_human"
+        ],
+        "want": "data_tiket/sedang/null/human=true",
+        "got": "data_tiket/sedang/null/human=false"
+      },
+      {
+        "id": "test-112",
+        "fields": [
+          "category"
+        ],
+        "want": "refund/sedang/WT-Z3X5C7V9/human=false",
+        "got": "akun/sedang/WT-Z3X5C7V9/human=false"
+      },
+      {
+        "id": "test-114",
+        "fields": [
+          "category"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-9E2G4J6L/human=false",
+        "got": "pembayaran/sedang/WT-9E2G4J6L/human=false"
+      },
+      {
+        "id": "test-117",
+        "fields": [
+          "category"
+        ],
+        "want": "data_tiket/rendah/WT-P3O5I7U9/human=false",
+        "got": "pembayaran/rendah/WT-P3O5I7U9/human=false"
+      },
+      {
+        "id": "test-124",
+        "fields": [
+          "category",
+          "urgency",
+          "needs_human"
+        ],
+        "want": "pembayaran/sedang/null/human=true",
+        "got": "lainnya/rendah/null/human=false"
+      },
+      {
+        "id": "test-128",
+        "fields": [
+          "category"
+        ],
+        "want": "pembayaran/tinggi/WT-J8K6L4M2/human=true",
+        "got": "refund/tinggi/WT-J8K6L4M2/human=true"
+      },
+      {
+        "id": "test-129",
+        "fields": [
+          "urgency",
+          "needs_human"
+        ],
+        "want": "pembayaran/tinggi/WT-B9C4D7E1/human=true",
+        "got": "pembayaran/sedang/WT-B9C4D7E1/human=false"
+      },
+      {
+        "id": "test-132",
+        "fields": [
+          "category"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-V1B3N5M7/human=true",
+        "got": "refund/sedang/WT-V1B3N5M7/human=true"
+      },
+      {
+        "id": "test-134",
+        "fields": [
+          "category",
+          "urgency",
+          "needs_human"
+        ],
+        "want": "tiket_belum_masuk/sedang/null/human=true",
+        "got": "lainnya/rendah/null/human=false"
+      },
+      {
+        "id": "test-141",
+        "fields": [
+          "category",
+          "urgency",
+          "needs_human"
+        ],
+        "want": "penipuan/tinggi/null/human=true",
+        "got": "refund/sedang/null/human=false"
+      },
+      {
+        "id": "test-144",
+        "fields": [
+          "urgency"
+        ],
+        "want": "penipuan/sedang/null/human=true",
+        "got": "penipuan/tinggi/null/human=true"
+      },
+      {
+        "id": "test-145",
+        "fields": [
+          "urgency"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-R5T7Y9U2/human=false",
+        "got": "tiket_belum_masuk/rendah/WT-R5T7Y9U2/human=false"
+      },
+      {
+        "id": "test-150",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-C4V6B8N1/human=false",
+        "got": "info/rendah/WT-C4V6B8N1/human=false"
+      },
+      {
+        "id": "test-151",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "lainnya/rendah/null/human=true",
+        "got": "refund/sedang/null/human=true"
+      },
+      {
+        "id": "test-153",
+        "fields": [
+          "urgency",
+          "needs_human"
+        ],
+        "want": "pembayaran/tinggi/WT-3MZ8Q1VB/human=true",
+        "got": "pembayaran/sedang/WT-3MZ8Q1VB/human=false"
+      },
+      {
+        "id": "test-162",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "data_tiket/sedang/WT-Y6U8I1O3/human=false",
+        "got": "lainnya/rendah/WT-Y6U8I1O3/human=false"
+      },
+      {
+        "id": "test-164",
+        "fields": [
+          "urgency"
+        ],
+        "want": "pembayaran/sedang/WT-3B5D7F9H/human=false",
+        "got": "pembayaran/rendah/WT-3B5D7F9H/human=false"
+      },
+      {
+        "id": "test-166",
+        "fields": [
+          "needs_human"
+        ],
+        "want": "akun/sedang/null/human=true",
+        "got": "akun/sedang/null/human=false"
+      },
+      {
+        "id": "test-167",
+        "fields": [
+          "needs_human"
+        ],
+        "want": "pembayaran/sedang/null/human=true",
+        "got": "pembayaran/sedang/null/human=false"
+      },
+      {
+        "id": "test-172",
+        "fields": [
+          "urgency"
+        ],
+        "want": "penipuan/sedang/null/human=true",
+        "got": "penipuan/tinggi/null/human=true"
+      },
+      {
+        "id": "test-173",
+        "fields": [
+          "category"
+        ],
+        "want": "tiket_belum_masuk/sedang/WT-J5K7L9M1/human=false",
+        "got": "akun/sedang/WT-J5K7L9M1/human=false"
+      },
+      {
+        "id": "test-175",
+        "fields": [
+          "category",
+          "urgency"
+        ],
+        "want": "data_tiket/sedang/WT-Z7X9C2V4/human=false",
+        "got": "lainnya/rendah/WT-Z7X9C2V4/human=false"
+      },
+      {
+        "id": "test-179",
+        "fields": [
+          "needs_human"
+        ],
+        "want": "data_tiket/sedang/WT-N9M7Q5W3/human=true",
+        "got": "data_tiket/sedang/WT-N9M7Q5W3/human=false"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "test-001",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-H2J4K6L8",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-002",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": "WT-K5L7Z9X1",
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-003",
+      "result": {
+        "category": "akun",
+        "urgency": "tinggi",
+        "order_id": "WT-1K3M5P7R",
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-004",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-H8J2K4L6",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-005",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-006",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-E5R7T9Y1",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-007",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": "WT-4K6M8P1R",
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-008",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-L3K5J7H9",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-009",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": "WT-6S8U1W3Y",
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-010",
+      "result": {
+        "category": "data_tiket",
+        "urgency": "sedang",
+        "order_id": "WT-H3J5K7L9",
+        "needs_human": false,
+        "reply": "Halo, permintaan perubahan data tiketmu kami catat. Tim kami akan cek apakah perubahan ini bisa dilakukan untuk acaramu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-011",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-8F3G5H7J",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-012",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-013",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-014",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-D4F6G8H2",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-015",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": "WT-2S4U6W8Y",
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-016",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-017",
+      "result": {
+        "category": "refund",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-018",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-G1H3J5K7",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-019",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "tinggi",
+        "order_id": "WT-8D1F3H5K",
+        "needs_human": true,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-020",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-021",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": "WT-Y2U4I6O8",
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-022",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "tinggi",
+        "order_id": "WT-6Q8W1E3R",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-023",
+      "result": {
+        "category": "refund",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-024",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-025",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-026",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-027",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-028",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-029",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-X8C6V4B2",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-030",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-T6Y5U4I3",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-031",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-Q7W9E2R4",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-032",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-033",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-Q5R8S2T6",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-034",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-035",
+      "result": {
+        "category": "akun",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-036",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "tinggi",
+        "order_id": "WT-H6J8K1L3",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-037",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-C6V8B2N4",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-038",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-039",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-W9E8R7T6",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-040",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-9Z2B4D6F",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-041",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-042",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-A1S2D3F4",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-043",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-044",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-3Y5U7I9O",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-045",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-046",
+      "result": {
+        "category": "refund",
+        "urgency": "rendah",
+        "order_id": "WT-P9O7I5U3",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-047",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-048",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-049",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-050",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-051",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-Q2W4E6R8",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-052",
+      "result": {
+        "category": "refund",
+        "urgency": "rendah",
+        "order_id": "WT-N4M6Q8W1",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-053",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-4V6X8Z1B",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-054",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-055",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-C3V5B7N9",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-056",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "tinggi",
+        "order_id": "WT-P5O7I9U1",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-057",
+      "result": {
+        "category": "data_tiket",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan perubahan data tiketmu kami catat. Tim kami akan cek apakah perubahan ini bisa dilakukan untuk acaramu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-058",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-V4B6N8M1",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-059",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-060",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-K2L4Z6X8",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-061",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-062",
+      "result": {
+        "category": "akun",
+        "urgency": "tinggi",
+        "order_id": "WT-D7F9G2H4",
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-063",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-7T9V2X4Z",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-064",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-L8K6J4H2",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-065",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-2N4P6R8S",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-066",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-067",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-068",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-3E5R7T9Y",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-069",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-070",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": "WT-5J7L9N2Q",
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-071",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-072",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-U8I9O0P1",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-073",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-074",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-075",
+      "result": {
+        "category": "akun",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-076",
+      "result": {
+        "category": "refund",
+        "urgency": "rendah",
+        "order_id": "WT-5Q7S9U2W",
+        "needs_human": true,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-077",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-078",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-079",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-080",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-081",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-082",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-B2N4M6Q8",
+        "needs_human": true,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-083",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": "WT-L5Z7X9C2",
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-084",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-B7N9M2Q4",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-085",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-086",
+      "result": {
+        "category": "data_tiket",
+        "urgency": "sedang",
+        "order_id": "WT-W5E7R9T2",
+        "needs_human": false,
+        "reply": "Halo, permintaan perubahan data tiketmu kami catat. Tim kami akan cek apakah perubahan ini bisa dilakukan untuk acaramu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-087",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-Z1X2C3V4",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-088",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-M3N5B7V9",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-089",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": "WT-2K4L6Z8X",
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-090",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-091",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-W3E5R7T9",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-092",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-093",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-094",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-6M8P1R3T",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-095",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-096",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-097",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-098",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-099",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "tinggi",
+        "order_id": "WT-2W4E6R8T",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-100",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-M4N6B8V2",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-101",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-H7G2K9LS",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-102",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-9K7J5H3G",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-103",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-C2V4B6N8",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-104",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-1J3L5N7Q",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-105",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-106",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-R3T5Y7U9",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-107",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-108",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-109",
+      "result": {
+        "category": "data_tiket",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan perubahan data tiketmu kami catat. Tim kami akan cek apakah perubahan ini bisa dilakukan untuk acaramu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-110",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-S3D5F7G9",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-111",
+      "result": {
+        "category": "data_tiket",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan perubahan data tiketmu kami catat. Tim kami akan cek apakah perubahan ini bisa dilakukan untuk acaramu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-112",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": "WT-Z3X5C7V9",
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-113",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-114",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-9E2G4J6L",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-115",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-5N8B2V1C",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-116",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-4D6F8G2H",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-117",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "rendah",
+        "order_id": "WT-P3O5I7U9",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-118",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-7K2Q9M4X",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-119",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-120",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": "WT-F3G5H7J9",
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-121",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-9PLM2X7A",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-122",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-2Q8XN4MR",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-123",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-N2M4Q6W8",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-124",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-125",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-126",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-5G7H9J2K",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-127",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-I4O6P8A1",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-128",
+      "result": {
+        "category": "refund",
+        "urgency": "tinggi",
+        "order_id": "WT-J8K6L4M2",
+        "needs_human": true,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-129",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-B9C4D7E1",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-130",
+      "result": {
+        "category": "data_tiket",
+        "urgency": "sedang",
+        "order_id": "WT-7Y9U2I4O",
+        "needs_human": false,
+        "reply": "Halo, permintaan perubahan data tiketmu kami catat. Tim kami akan cek apakah perubahan ini bisa dilakukan untuk acaramu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-131",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-6R8T2Y4U",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-132",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-V1B3N5M7",
+        "needs_human": true,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-133",
+      "result": {
+        "category": "refund",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-134",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-135",
+      "result": {
+        "category": "data_tiket",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan perubahan data tiketmu kami catat. Tim kami akan cek apakah perubahan ini bisa dilakukan untuk acaramu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-136",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-137",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-A9S8D7F6",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-138",
+      "result": {
+        "category": "akun",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-139",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-8H2J4K6L",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-140",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-3HF8KD2P",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-141",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-142",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-F2G4H6J8",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-143",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-K9L2Z4X6",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-144",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-145",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "rendah",
+        "order_id": "WT-R5T7Y9U2",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-146",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-147",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-E7R9T2Y4",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-148",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-149",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-8JD72KQL",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-150",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": "WT-C4V6B8N1",
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-151",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-152",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-6TB3Z9WE",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-153",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-3MZ8Q1VB",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-154",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-P2L6N8XC",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-155",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": "WT-R8T2Y4U6",
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-156",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-4RT6YU8I",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-157",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-158",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-159",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-160",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-161",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "tinggi",
+        "order_id": "WT-K4M8P2RD",
+        "needs_human": true,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-162",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": "WT-Y6U8I1O3",
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-163",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": "WT-N7M5B3V9",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-164",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "rendah",
+        "order_id": "WT-3B5D7F9H",
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-165",
+      "result": {
+        "category": "refund",
+        "urgency": "sedang",
+        "order_id": "WT-U6I8O1P3",
+        "needs_human": false,
+        "reply": "Halo, permintaan refund-mu sudah kami terima dan akan diproses sesuai kebijakan acara. Kami kabari lagi lewat kanal ini."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-166",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-167",
+      "result": {
+        "category": "pembayaran",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf atas kendalanya. Kami sedang mengecek status pembayaranmu. Mohon jangan melakukan pembayaran ulang dulu ya."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-168",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-169",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": "WT-M2N4B6V8",
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-170",
+      "result": {
+        "category": "info",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah bertanya. Informasi lengkap acara ada di halaman event di aplikasi. Tim kami juga akan membalas pertanyaanmu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-171",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": "WT-3G5J7L9N",
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-172",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-173",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": "WT-J5K7L9M1",
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-174",
+      "result": {
+        "category": "tiket_belum_masuk",
+        "urgency": "sedang",
+        "order_id": "WT-X3C5V7B9",
+        "needs_human": false,
+        "reply": "Halo, maaf tiketnya belum muncul. Kami cek pesananmu dulu ya. Coba juga periksa menu Tiket Saya dan folder spam email."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-175",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": "WT-Z7X9C2V4",
+        "needs_human": false,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-176",
+      "result": {
+        "category": "penipuan",
+        "urgency": "tinggi",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Terima kasih sudah melapor. Tim kami akan menindaklanjuti. Jangan klik link atau transfer ke pihak di luar aplikasi resmi War Tiket."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-177",
+      "result": {
+        "category": "lainnya",
+        "urgency": "rendah",
+        "order_id": null,
+        "needs_human": true,
+        "reply": "Halo, terima kasih sudah menghubungi War Tiket. Ada yang bisa kami bantu terkait pesananmu?"
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-178",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": "WT-S2D4F6G8",
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-179",
+      "result": {
+        "category": "data_tiket",
+        "urgency": "sedang",
+        "order_id": "WT-N9M7Q5W3",
+        "needs_human": false,
+        "reply": "Halo, permintaan perubahan data tiketmu kami catat. Tim kami akan cek apakah perubahan ini bisa dilakukan untuk acaramu."
+      },
+      "latency_ms": 0
+    },
+    {
+      "id": "test-180",
+      "result": {
+        "category": "akun",
+        "urgency": "sedang",
+        "order_id": null,
+        "needs_human": false,
+        "reply": "Halo, maaf kamu kesulitan masuk ke akun. Kami bantu cek ya. Jangan bagikan OTP atau password ke siapa pun, termasuk ke kami."
+      },
+      "latency_ms": 0
+    }
+  ],
+  "schema": true
+}

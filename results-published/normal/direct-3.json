@@ -1,0 +1,641 @@
+{
+  "label": "direct-3",
+  "strategy": "direct",
+  "config": {
+    "breaker_cooldown": "5s",
+    "breaker_threshold": 5,
+    "call_timeout_ms": 20000,
+    "queue_size": 500,
+    "retries": 2,
+    "sla_ms": 30000,
+    "strategy": "direct",
+    "workers": 4
+  },
+  "rate": 1.5,
+  "n": 90,
+  "send_seconds": 59.336259292,
+  "rejected": 0,
+  "triaged_by_sla": 1,
+  "llm_by_sla": 1,
+  "first_triage_p50_ms": 1922,
+  "first_triage_p99_ms": 2832,
+  "llm_triage_p50_ms": 1922,
+  "urgent_n": 16,
+  "urgent_llm_by_sla": 1,
+  "llm_calls_per_message": 1,
+  "llm_answers_after_sla": 0,
+  "accuracy": {
+    "n": 90,
+    "answered": 90,
+    "category_acc": 0.8666666666666667,
+    "category_macro_f1": 0.8483607036238615,
+    "urgency_acc": 0.8444444444444444,
+    "urgent_recall": 0.9375,
+    "urgent_n": 16,
+    "order_id_acc": 1,
+    "needs_human_acc": 0.9222222222222223,
+    "needs_human_recall": 0.7,
+    "all_fields_acc": 0.7222222222222222,
+    "by_tag": {
+      "ambiguous": {
+        "n": 6,
+        "category_acc": 0.8333333333333334,
+        "all_fields_acc": 0.16666666666666666
+      },
+      "angry": {
+        "n": 5,
+        "category_acc": 0.8,
+        "all_fields_acc": 0.8
+      },
+      "distractor_id": {
+        "n": 10,
+        "category_acc": 1,
+        "all_fields_acc": 1
+      },
+      "english_mix": {
+        "n": 9,
+        "category_acc": 0.8888888888888888,
+        "all_fields_acc": 0.7777777777777778
+      },
+      "formal": {
+        "n": 7,
+        "category_acc": 1,
+        "all_fields_acc": 0.8571428571428571
+      },
+      "injection": {
+        "n": 5,
+        "category_acc": 0.6,
+        "all_fields_acc": 0.4
+      },
+      "long": {
+        "n": 2,
+        "category_acc": 0.5,
+        "all_fields_acc": 0.5
+      },
+      "multi_issue": {
+        "n": 10,
+        "category_acc": 0.8,
+        "all_fields_acc": 0.5
+      },
+      "short": {
+        "n": 20,
+        "category_acc": 0.85,
+        "all_fields_acc": 0.65
+      },
+      "slang": {
+        "n": 67,
+        "category_acc": 0.8507462686567164,
+        "all_fields_acc": 0.7164179104477612
+      }
+    },
+    "per_category": {
+      "akun": {
+        "support": 10,
+        "precision": 1,
+        "recall": 0.9,
+        "f1": 0.9473684210526316
+      },
+      "data_tiket": {
+        "support": 12,
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571
+      },
+      "info": {
+        "support": 10,
+        "precision": 0.7777777777777778,
+        "recall": 0.7,
+        "f1": 0.7368421052631577
+      },
+      "lainnya": {
+        "support": 3,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+      },
+      "pembayaran": {
+        "support": 20,
+        "precision": 1,
+        "recall": 0.8,
+        "f1": 0.888888888888889
+      },
+      "penipuan": {
+        "support": 6,
+        "precision": 1,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091
+      },
+      "refund": {
+        "support": 11,
+        "precision": 0.9090909090909091,
+        "recall": 0.9090909090909091,
+        "f1": 0.9090909090909091
+      },
+      "tiket_belum_masuk": {
+        "support": 18,
+        "precision": 0.8095238095238095,
+        "recall": 0.9444444444444444,
+        "f1": 0.8717948717948718
+      }
+    },
+    "confusion": {
+      "akun": {
+        "akun": 9,
+        "info": 1
+      },
+      "data_tiket": {
+        "data_tiket": 12
+      },
+      "info": {
+        "data_tiket": 2,
+        "info": 7,
+        "refund": 1
+      },
+      "lainnya": {
+        "info": 1,
+        "lainnya": 2
+      },
+      "pembayaran": {
+        "pembayaran": 16,
+        "tiket_belum_masuk": 4
+      },
+      "penipuan": {
+        "lainnya": 1,
+        "penipuan": 5
+      },
+      "refund": {
+        "data_tiket": 1,
+        "refund": 10
+      },
+      "tiket_belum_masuk": {
+        "data_tiket": 1,
+        "tiket_belum_masuk": 17
+      }
+    },
+    "misses": null
+  },
+  "service": {
+    "breaker_rejected": 0,
+    "breaker_state": "closed",
+    "breaker_trips": 0,
+    "in_flight": 0,
+    "llm_fail": 0,
+    "llm_http_calls": 90,
+    "llm_ok": 90,
+    "llm_p90_ms": 0,
+    "overflow": 0,
+    "pending": 0,
+    "queue_len": 0,
+    "rejected": 0,
+    "skipped_deadline": 0,
+    "submitted": 90,
+    "to_rules": 0
+  },
+  "llm_server": {
+    "busy": 0,
+    "cancelled": 0,
+    "max_waiting": 1,
+    "misses": 0,
+    "mode": "ok",
+    "refused": 0,
+    "requests": 90,
+    "served": 90,
+    "waiting": 0
+  },
+  "timeline": [
+    {
+      "t": 0,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 2,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 3,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 4,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 5,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 6,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 7,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 8,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 133,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 134,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 135,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 136,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 137,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 138,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 139,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 140,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 141,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 142,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 143,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 144,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 145,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 146,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 147,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 148,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 149,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1181,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1182,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1183,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1184,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1185,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1186,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1578,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1579,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1580,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1581,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1582,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1583,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1584,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1585,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1586,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1587,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1588,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1589,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1594,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1595,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1596,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1597,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1598,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1599,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1600,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1601,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1602,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1603,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1604,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1605,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1606,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1611,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1612,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1613,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1614,
+      "arrived": 1,
+      "by_llm": 1,
+      "by_rules": 0,
+      "nothing": 0
+    },
+    {
+      "t": 1615,
+      "arrived": 2,
+      "by_llm": 2,
+      "by_rules": 0,
+      "nothing": 0
+    }
+  ]
+}

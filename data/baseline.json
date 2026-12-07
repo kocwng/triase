@@ -1,0 +1,17 @@
+{
+  "_note": "Scores on data/test.jsonl. go test fails if a change drops any of these by more than 0.5 points.",
+  "gemma_replay_test": {
+    "category_acc": 0.85,
+    "urgency_acc": 0.828,
+    "order_id_acc": 1,
+    "needs_human_acc": 0.911,
+    "urgent_recall": 0.842
+  },
+  "rules_test": {
+    "category_acc": 0.783,
+    "urgency_acc": 0.806,
+    "order_id_acc": 1,
+    "needs_human_acc": 0.894,
+    "urgent_recall": 0.816
+  }
+}
