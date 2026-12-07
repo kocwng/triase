@@ -207,3 +207,7 @@ Rules engine di-tuning dengan melihat dev set. Di test set skornya turun 15 poin
 - [ ] Bandingkan dengan model yang lebih kecil (Gemma 3 1B, Qwen 2.5 1.5B). Kalau category-nya cuma turun sedikit, throughput-nya bisa jadi 3× lipat.
 - [ ] Simpan state di Redis supaya bisa jalan lebih dari satu instance.
 - [ ] Halaman replay seperti di War Tiket, supaya kelihatan pesan mana dapat hasil LLM dan mana tertinggal di rules.
+
+## Lisensi
+
+Boleh dipakai di bawah [Apache License 2.0](LICENSE-APACHE) atau [MIT license](LICENSE-MIT), pilih salah satu.
