@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"math/rand/v2"
 	"net/http"
@@ -46,6 +47,7 @@ func main() {
 	chaos := flag.String("chaos", "", "mode:start:duration, e.g. down:10s:15s or slow:5s:20s")
 	label := flag.String("label", "run", "name for the output file")
 	outDir := flag.String("out", "results/load", "output directory")
+	flag.StringVar(&adminToken, "token", os.Getenv("ADMIN_TOKEN"), "bearer token for /admin/* (default $ADMIN_TOKEN)")
 	flag.Parse()
 
 	items, err := evalkit.Load(strings.Split(*data, ",")...)
@@ -319,23 +321,38 @@ func runChaos(llmURL, spec string) {
 	log.Printf("chaos %s on for %s", parts[0], dur)
 }
 
+// adminToken is sent on every helper call; fakellm ignores it.
+var adminToken string
+
+func do(method, url string, body io.Reader) *http.Response {
+	req, err := http.NewRequest(method, url, body)
+	if err != nil {
+		log.Fatalf("%s %s: %v", method, url, err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if adminToken != "" {
+		req.Header.Set("Authorization", "Bearer "+adminToken)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		log.Fatalf("%s %s: %v", method, url, err)
+	}
+	if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusUnauthorized {
+		log.Fatalf("%s %s: %s (is ADMIN_TOKEN set for both triase and loadgen?)", method, url, resp.Status)
+	}
+	return resp
+}
+
 func post(url string, body any) {
 	var buf bytes.Buffer
 	if body != nil {
 		json.NewEncoder(&buf).Encode(body)
 	}
-	resp, err := http.Post(url, "application/json", &buf)
-	if err != nil {
-		log.Fatalf("POST %s: %v", url, err)
-	}
-	resp.Body.Close()
+	do(http.MethodPost, url, &buf).Body.Close()
 }
 
 func getJSON(url string, v any) {
-	resp, err := http.Get(url)
-	if err != nil {
-		log.Fatalf("GET %s: %v", url, err)
-	}
+	resp := do(http.MethodGet, url, nil)
 	defer resp.Body.Close()
 	if err := json.NewDecoder(resp.Body).Decode(v); err != nil {
 		log.Fatalf("GET %s: %v", url, err)

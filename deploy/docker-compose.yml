@@ -1,0 +1,49 @@
+# Triase + llama-server untuk satu toko kecil. Lihat deploy/RUNBOOK.md.
+# Jalankan dari folder deploy/: cp .env.example .env && docker compose up -d
+
+services:
+  llama:
+    # Pin ke tag build tertentu (server-bNNNN) setelah dites; :server selalu bergerak.
+    # Ada GPU NVIDIA? Ganti ke :server-cuda dan buka blok deploy di bawah.
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: >
+      -hf ggml-org/gemma-3-4b-it-GGUF:Q4_K_M
+      --host 0.0.0.0 --port 8081 -np ${LLM_SLOTS:-4} -c 8192 --jinja --no-webui
+    environment:
+      LLAMA_CACHE: /models
+    volumes:
+      - models:/models
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8081/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10m # unduhan model pertama sekitar 2,5 GB
+    restart: unless-stopped
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+
+  triase:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file: .env
+    environment:
+      LLM_URL: http://llama:8081
+      WORKERS: ${LLM_SLOTS:-4}
+    volumes:
+      - triase-data:/data
+    ports:
+      # Cuma di localhost. Buka ke luar lewat reverse proxy dengan TLS, bukan port ini.
+      - "127.0.0.1:8090:8090"
+    depends_on:
+      llama:
+        condition: service_started
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+volumes:
+  models:
+  triase-data:

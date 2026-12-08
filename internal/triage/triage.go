@@ -175,3 +175,9 @@ func Ground(r *Result, text string) (droppedID bool) {
 	r.Reply = strings.TrimSpace(r.Reply)
 	return false
 }
+
+// ValidateLabel dipakai untuk keputusan akhir yang dikirim balik oleh helpdesk.
+func ValidateLabel(l Label) error {
+	r := Result{Category: l.Category, Urgency: l.Urgency, OrderID: l.OrderID, NeedsHuman: l.NeedsHuman, Reply: "-"}
+	return Validate(r)
+}

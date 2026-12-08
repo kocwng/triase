@@ -2,8 +2,8 @@ package pipeline
 
 import (
 	"strconv"
+	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"triase/internal/triage"
@@ -35,8 +35,24 @@ const (
 	Failed   Status = "failed"
 )
 
+/*
+Decision adalah keputusan akhir agent CS yang dikirim balik oleh helpdesk.
+Bentuknya sama dengan label di dataset, jadi hasil shadow mode bisa langsung
+dibandingkan dengan aturan di data/LABELING.md. ReplyUsed mencatat apa yang
+terjadi dengan draf balasan: dipakai apa adanya, diedit, atau diganti.
+*/
+type Decision struct {
+	triage.Label
+	ReplyUsed string    `json:"reply_used,omitempty"`
+	At        time.Time `json:"decided_at"`
+}
+
+var ReplyUsedValues = []string{"", "as_is", "edited", "own", "none"}
+
 type Ticket struct {
 	ID       string
+	Provider string // nama provider webhook, kosong kalau masuk lewat POST /v1/messages
+	ExtID    string // message id dari provider, kunci idempotency
 	Text     string
 	Received time.Time
 	Deadline time.Time
@@ -50,6 +66,31 @@ type Ticket struct {
 	versions []Version
 	llmCalls int
 	errMsg   string
+	decision *Decision
+}
+
+func newTicket(provider, extID, text string, sla time.Duration) *Ticket {
+	now := time.Now()
+	return &Ticket{
+		Provider: provider,
+		ExtID:    extID,
+		Text:     text,
+		Received: now,
+		Deadline: now.Add(sla),
+		status:   Pending,
+	}
+}
+
+// Assign dipanggil oleh Store waktu Create untuk memberi nomor urut dan ID.
+func (t *Ticket) Assign(seq uint64) {
+	t.seq = seq
+	t.ID = "m-" + strconv.FormatUint(seq, 10)
+}
+
+// SeqFromID kebalikan dari Assign. ok=false kalau bentuk ID-nya bukan m-<angka>.
+func SeqFromID(id string) (uint64, bool) {
+	n, err := strconv.ParseUint(strings.TrimPrefix(id, "m-"), 10, 64)
+	return n, err == nil && strings.HasPrefix(id, "m-")
 }
 
 func (t *Ticket) addVersion(v Version) {
@@ -59,13 +100,23 @@ func (t *Ticket) addVersion(v Version) {
 	t.versions = append(t.versions, v)
 }
 
-func (t *Ticket) finish(s Status, errMsg string) {
+// finish returns false when the ticket had already left Pending.
+func (t *Ticket) finish(s Status, errMsg string) bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.status == Pending {
-		t.status = s
-		t.errMsg = errMsg
+	if t.status != Pending {
+		return false
 	}
+	t.status = s
+	t.errMsg = errMsg
+	return true
+}
+
+func (t *Ticket) reopen() {
+	t.mu.Lock()
+	t.status = Pending
+	t.errMsg = ""
+	t.mu.Unlock()
 }
 
 func (t *Ticket) addCalls(n int) {
@@ -74,8 +125,31 @@ func (t *Ticket) addCalls(n int) {
 	t.mu.Unlock()
 }
 
+func (t *Ticket) Status() Status {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.status
+}
+
+func (t *Ticket) latest() (Version, bool) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if n := len(t.versions); n > 0 {
+		return t.versions[n-1], true
+	}
+	return Version{}, false
+}
+
+func (t *Ticket) SetDecision(d Decision) {
+	t.mu.Lock()
+	t.decision = &d
+	t.mu.Unlock()
+}
+
 type TicketView struct {
 	ID         string    `json:"id"`
+	Provider   string    `json:"provider,omitempty"`
+	MessageID  string    `json:"message_id,omitempty"`
 	Status     Status    `json:"status"`
 	ReceivedNs int64     `json:"received_unix_ns"`
 	SLA        int64     `json:"sla_ns"`
@@ -83,6 +157,7 @@ type TicketView struct {
 	LLMCalls   int       `json:"llm_calls"`
 	Error      string    `json:"error,omitempty"`
 	Latest     *Version  `json:"latest,omitempty"`
+	Decision   *Decision `json:"decision,omitempty"`
 }
 
 func (t *Ticket) View() TicketView {
@@ -90,12 +165,15 @@ func (t *Ticket) View() TicketView {
 	defer t.mu.Unlock()
 	v := TicketView{
 		ID:         t.ID,
+		Provider:   t.Provider,
+		MessageID:  t.ExtID,
 		Status:     t.status,
 		ReceivedNs: t.Received.UnixNano(),
 		SLA:        int64(t.Deadline.Sub(t.Received)),
 		Versions:   append([]Version(nil), t.versions...),
 		LLMCalls:   t.llmCalls,
 		Error:      t.errMsg,
+		Decision:   t.decision,
 	}
 	if n := len(t.versions); n > 0 {
 		last := t.versions[n-1]
@@ -104,49 +182,45 @@ func (t *Ticket) View() TicketView {
 	return v
 }
 
-type Store struct {
-	mu   sync.RWMutex
-	m    map[string]*Ticket
-	list []*Ticket
-	seq  atomic.Uint64
+/*
+Record adalah bentuk ticket yang disimpan ke storage. Ticket sendiri punya
+mutex dan field private, jadi implementasi Store di package lain menyimpan
+dan memuat lewat Record, bukan lewat Ticket langsung.
+*/
+type Record struct {
+	ID       string
+	Seq      uint64
+	Provider string
+	ExtID    string
+	Text     string
+	Received time.Time
+	Deadline time.Time
+	Prio     int
+	Status   Status
+	Versions []Version
+	LLMCalls int
+	Err      string
+	Decision *Decision
 }
 
-func NewStore() *Store { return &Store{m: map[string]*Ticket{}} }
-
-func (s *Store) New(text string, sla time.Duration) *Ticket {
-	n := s.seq.Add(1)
-	now := time.Now()
-	t := &Ticket{
-		ID:       "m-" + strconv.FormatUint(n, 10),
-		Text:     text,
-		Received: now,
-		Deadline: now.Add(sla),
-		seq:      n,
-		status:   Pending,
+func (t *Ticket) Record() Record {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return Record{
+		ID: t.ID, Seq: t.seq, Provider: t.Provider, ExtID: t.ExtID, Text: t.Text,
+		Received: t.Received, Deadline: t.Deadline, Prio: t.prio,
+		Status: t.status, Versions: append([]Version(nil), t.versions...),
+		LLMCalls: t.llmCalls, Err: t.errMsg, Decision: t.decision,
 	}
-	s.mu.Lock()
-	s.m[t.ID] = t
-	s.list = append(s.list, t)
-	s.mu.Unlock()
+}
+
+func FromRecord(r Record) *Ticket {
+	t := &Ticket{
+		Provider: r.Provider, ExtID: r.ExtID, Text: r.Text,
+		Received: r.Received, Deadline: r.Deadline, prio: r.Prio,
+		status: r.Status, versions: r.Versions, llmCalls: r.LLMCalls,
+		errMsg: r.Err, decision: r.Decision,
+	}
+	t.Assign(r.Seq)
 	return t
-}
-
-func (s *Store) Get(id string) (*Ticket, bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	t, ok := s.m[id]
-	return t, ok
-}
-
-func (s *Store) All() []*Ticket {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return append([]*Ticket(nil), s.list...)
-}
-
-func (s *Store) Reset() {
-	s.mu.Lock()
-	s.m = map[string]*Ticket{}
-	s.list = nil
-	s.mu.Unlock()
 }

@@ -19,7 +19,7 @@ Triage di sini artinya mengisi lima hal untuk setiap pesan, supaya agent CS tahu
 }
 ```
 
-Semua jalan di laptop. Modelnya Gemma 3 4B (Q4_K_M) lewat llama-server, tanpa API key dan tanpa layanan cloud. Service-nya Go, cuma pakai standard library.
+Semua jalan di laptop. Modelnya Gemma 3 4B (Q4_K_M) lewat llama-server, tanpa API key dan tanpa layanan cloud. Service-nya Go. Dependency-nya cuma driver SQLite pure Go untuk storage, sisanya standard library.
 
 Hasilnya bisa diputar ulang di **[kocwng.github.io/triase](https://kocwng.github.io/triase/)**.
 
@@ -182,6 +182,127 @@ curl -s localhost:8090/v1/messages -d '{"text":"min saldo kepotong 2x order wt7k
 
 Response-nya langsung berisi hasil rules. Hasil LLM menyusul di `GET /v1/messages/{id}` sekitar 20 detik kemudian.
 
+## Dipakai beneran di toko kecil
+
+Load test di atas menjawab "apa yang terjadi kalau banjir". Pertanyaan berikutnya lebih membumi: kalau ada toko kecil yang CS-nya dua atau tiga orang, apa yang kurang supaya Triase bisa dipasang di depan helpdesk mereka?
+
+Jawabanku dimulai dari batasan. Triase jalan di **mode asisten**. Ia mengurutkan queue dan menulis draf balasan, tapi tidak pernah mengirim apa pun ke pelanggan. Angka di eval jadi alasannya: semua field benar baru 69,4%, category masih bisa dibelokkan injection, dan draf dari model 4B kadang terlalu umum. Itu cukup untuk membantu agent memilih pesan mana yang dibuka duluan, tapi belum cukup untuk dibiarkan bicara sendiri.
+
+### Menjalankan
+
+Semua yang dibutuhkan ada di [`deploy/`](deploy/): Dockerfile, docker-compose (Triase + llama-server), contoh `.env`, dan [runbook](deploy/RUNBOOK.md) singkat.
+
+```bash
+cd deploy
+cp .env.example .env    # isi token dan secret dengan: openssl rand -hex 32
+docker compose up -d
+```
+
+Yang paling penting di `.env`:
+
+| Env | Gunanya |
+|---|---|
+| `DB_PATH` | File SQLite. Di image sudah di-set ke `/data/triase.db`. Kalau kosong, semuanya di memory seperti waktu load test. |
+| `API_TOKEN` | Bearer token untuk `/v1/messages`. Kosong berarti terbuka, dan service menulis warning waktu boot. |
+| `ADMIN_TOKEN` | Bearer token untuk `/admin/*`. Kosong berarti endpoint admin mati sama sekali. |
+| `METRICS_TOKEN` | Opsional, untuk `/metrics`. |
+| `WEBHOOK_SECRET_<NAMA>` | Shared secret per helpdesk. `WEBHOOK_SECRET_HELPDESK` membuka `POST /v1/webhooks/helpdesk`. |
+| `CALLBACK_URL`, `CALLBACK_SECRET` | Ke mana hasil triage dikirim balik. |
+| `SHADOW` | `true` selama masa evaluasi. |
+| `RETENTION` | Berapa lama pesan disimpan. Default 720h (30 hari). |
+| `RATE_LIMIT`, `RATE_BURST` | Token bucket per IP untuk `/v1/messages`. Default 10 per detik, burst 20. |
+
+Docker di Mac tidak bisa memakai GPU, jadi di Mac aku tetap menjalankan llama-server di host (`make model`) dan mengarahkan `LLM_URL` ke `host.docker.internal:8081`.
+
+### Webhook masuk
+
+Helpdesk mengirim setiap pesan baru ke `POST /v1/webhooks/{provider}`. Bentuk JSON-nya generik, jadi helpdesk yang formatnya lain cukup dipasangi adapter kecil:
+
+```json
+{"event": "message.created", "message_id": "abc-123", "text": "min saldo kepotong 2x"}
+```
+
+Request harus ditandatangani HMAC-SHA256 dengan secret milik provider itu. Yang ditandatangani adalah timestamp, titik, lalu body apa adanya:
+
+```bash
+body='{"event":"message.created","message_id":"abc-123","text":"min saldo kepotong 2x"}'
+ts=$(date +%s)
+sig=$(printf '%s.%s' "$ts" "$body" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET_HELPDESK" -hex | awk '{print $NF}')
+curl -s localhost:8090/v1/webhooks/helpdesk -H "X-Triase-Timestamp: $ts" -H "X-Triase-Signature: sha256=$sig" -d "$body"
+```
+
+Signature yang salah atau timestamp yang selisihnya lebih dari 5 menit dijawab 401 sebelum body-nya diproses. Provider yang tidak punya secret dapat 404.
+
+Helpdesk hampir selalu mengirim ulang kalau response-nya telat, jadi webhook ini idempotent berdasarkan `message_id`. Pengiriman pertama dijawab 202 dengan ticket baru. Pengiriman berikutnya dengan `message_id` yang sama dijawab 200 dengan ticket yang sama dan header `Idempotent-Replay: true`, tanpa masuk queue lagi. Ini dijaga oleh unique index di SQLite, jadi tetap benar walaupun dua pengiriman datang bersamaan. Webhook sengaja tidak kena rate limit per IP, karena waktu banjir semua pesan memang datang dari satu IP helpdesk.
+
+### Callback keluar
+
+Kalau `CALLBACK_URL` diisi, setiap perubahan pada ticket yang datang lewat webhook dikirim balik dengan skema signature yang sama. Di `twopass` biasanya ada tiga event: `triage.updated` untuk hasil rules, `triage.updated` lagi untuk hasil LLM, lalu `triage.completed`.
+
+```json
+{"event": "triage.updated", "ticket": {"id": "m-41", "provider": "helpdesk", "message_id": "abc-123", "status": "pending", "latest": {"source": "rules", "result": {"category": "pembayaran", "urgency": "tinggi", "order_id": null, "needs_human": true, "reply": "Halo, maaf atas kendalanya..."}}}, "sent_at": "..."}
+```
+
+Teks pesan tidak ikut dikirim balik, karena helpdesk sudah punya. Callback ditulis ke tabel outbox dulu, baru dikirim oleh satu goroutine dengan retry dan backoff eksponensial. Jadi callback yang belum terkirim tidak hilang waktu service restart. Pengirimannya at-least-once, dan setiap request membawa `X-Triase-Delivery` supaya receiver bisa membuang duplikat.
+
+### Restart tanpa kehilangan queue
+
+Store in-memory yang dipakai load test sekarang ada di balik interface [`pipeline.Store`](internal/pipeline/store.go). Implementasi kedua ada di [`internal/store/sqlite`](internal/store/sqlite/sqlite.go). Aku pilih SQLite karena targetnya satu instance di satu mesin: tidak perlu database server, backup cukup satu file, dan throughput-nya jauh di atas kemampuan model. Driver-nya `modernc.org/sqlite` yang pure Go, jadi binary tetap bisa di-build dengan `CGO_ENABLED=0`. Ini satu-satunya dependency di luar standard library.
+
+Setiap versi hasil triage dan setiap perubahan status langsung di-persist. Waktu SIGTERM, Triase menandai dirinya tidak ready, menutup HTTP, lalu menunggu call LLM yang sedang in-flight sampai `DRAIN_TIMEOUT`. Ticket yang masih di queue tidak dipaksa selesai. Statusnya tetap pending di disk, dan waktu boot berikutnya semuanya diantrekan ulang dari yang paling lama. Di `twopass`, ticket yang SLA-nya sudah lewat langsung ditutup dengan hasil rules yang sudah ia punya.
+
+Aku ulang skenario banjir (600 pesan, 10 per detik) dengan SQLite. Hasilnya sama persis dengan versi in-memory: 100% ter-triage sebelum SLA, 29,2% lewat LLM, 84,2% pesan urgent dibaca model. Bedanya cuma p99 hasil pertama yang naik dari di bawah 1 ms jadi 1 ms.
+
+### Data pribadi
+
+Pesan CS isinya penuh data pribadi: nomor HP, email, nomor VA, kadang NIK. Dengan UU PDP di kepala, aku pegang tiga aturan.
+
+Pertama, teks pesan tidak keluar lewat jalur yang tidak membutuhkannya. Metrics cuma memakai label dari himpunan tetap (source, result, nama provider yang terdaftar). Callback tidak membawa teks. Semua log lewat handler slog yang me-mask email, nomor HP, dan deretan angka panjang seperti nomor rekening atau VA, termasuk isi error yang kadang membawa potongan jawaban model. Order ID sengaja tidak di-mask.
+
+Kedua, data tidak disimpan selamanya. Ticket yang lebih tua dari `RETENTION` dihapus setiap jam, dan SQLite-nya jalan dengan `secure_delete`, jadi isi pesan yang dihapus benar-benar ditimpa nol di file.
+
+Ketiga, masking itu heuristik dan aku tidak mau pura-pura sebaliknya. Nama orang dan alamat tidak tertangkap. Database sendiri menyimpan teks asli, karena agent butuh nomor VA untuk mengecek pembayaran. Enkripsi at rest diserahkan ke disk atau volume-nya.
+
+### Auth dan batas
+
+`/admin/*` mati kalau `ADMIN_TOKEN` kosong, jadi deploy yang lupa mengisi token tidak membuka endpoint `reset` ke siapa pun. Token dibandingkan secara constant-time. Body dibatasi 64 KB, pesan dibatasi 4000 karakter, dan `/v1/messages` kena rate limit per IP. Pesan webhook yang lebih panjang dari batas dipotong, bukan ditolak, karena response 4xx membuat helpdesk berhenti mengirim dan pesannya tidak pernah ter-triage. TLS dan rate limit yang serius tetap tugas reverse proxy di depannya.
+
+### Metrics dan health check
+
+`/metrics` memakai format text Prometheus, ditulis sendiri dengan standard library. Yang paling sering aku lihat: `triase_queue_depth`, `triase_llm_latency_seconds` (histogram), `triase_breaker_open`, dan `triase_answered_total{source="llm"|"rules"}` untuk melihat berapa bagian pesan yang benar-benar dibaca model. `/healthz` cuma bilang prosesnya hidup. `/readyz` mengecek database dan menjawab 503 selama shutdown. Model yang mati tidak membuat `/readyz` gagal, karena pesan tetap dapat hasil rules.
+
+### Masa shadow dulu
+
+Sebelum hasil Triase ditunjukkan ke agent, aku mau tahu dulu seberapa benar ia di pesan asli, bukan di dataset buatanku. Untuk itu ada `SHADOW=true`. Selama satu sampai dua minggu, helpdesk mengirim setiap pesan seperti biasa, ditambah satu event lagi waktu ticket ditutup agent:
+
+```json
+{"event": "ticket.resolved", "message_id": "abc-123",
+ "decision": {"category": "pembayaran", "urgency": "tinggi", "order_id": null, "needs_human": true, "reply_used": "edited"}}
+```
+
+Triase menyimpan hasilnya tapi tidak mengirim callback apa pun, jadi kerja agent tidak terganggu. `reply_used` mencatat nasib draf balasannya: dipakai apa adanya, diedit, diganti, atau tidak dipakai.
+
+Di akhir masa shadow, `GET /admin/export?text=1` mengeluarkan JSONL dengan field `id`, `text`, dan `label` yang sama dengan file di `data/`. Teksnya sudah di-mask. File itu bisa langsung dipakai eval yang sama:
+
+```bash
+curl -s -H "Authorization: Bearer $ADMIN_TOKEN" "localhost:8090/admin/export?text=1" > shadow.jsonl
+go run ./cmd/eval -provider rules -data shadow.jsonl -label shadow-rules
+```
+
+Satu catatan. Label dari agent yang sedang sibuk tidak sebersih label yang dibuat pelan-pelan. Sebelum angka dari shadow dipakai untuk memutuskan apa pun, sebagian labelnya perlu dicek ulang terhadap [`data/LABELING.md`](data/LABELING.md).
+
+### Yang masih di luar scope
+
+Satu instance saja. SQLite cuma punya satu writer, dan priority queue-nya ada di memory proses. Kalau perlu lebih dari satu instance, `pipeline.Store` sudah jadi interface, tapi queue-nya juga harus pindah ke Postgres atau Redis.
+
+Belum ada adapter untuk helpdesk tertentu. Formatnya generik, jadi untuk Qontak, Zendesk, atau WhatsApp Business API masih perlu potongan kode kecil yang mengubah payload mereka dan menandatanganinya.
+
+Belum ada akun per agent. Token API-nya satu untuk semua, jadi belum ada audit log siapa membaca ticket apa.
+
+Belum ada tampilan untuk agent. Hasil triage dibaca lewat helpdesk (dari callback) atau lewat API.
+
+Dockerfile dan compose-nya belum dicoba di server Linux dengan GPU, jadi angka latency di atas tetap angka dari laptop.
+
 ## Isi repo
 
 ```
@@ -193,7 +314,13 @@ internal/triage/     schema hasil, validasi, grounding order ID, system prompt
 internal/llm/        client OpenAI-compatible + satu ronde repair
 internal/rules/      rules engine, Signals, Decide (policy), Merge
 internal/guard/      circuit breaker, window latency, retry yang sadar deadline
-internal/pipeline/   empat strategi, priority queue, store in-memory
+internal/pipeline/   empat strategi, priority queue, Store interface + versi in-memory
+internal/store/      Store di SQLite, termasuk outbox callback
+internal/server/     HTTP API: webhook, auth, rate limit, admin, export, metrics
+internal/hook/       signature HMAC dan pengiriman callback dengan retry
+internal/privacy/    masking PII untuk log dan export
+internal/metrics/    text exposition Prometheus tanpa library
+deploy/              Dockerfile, docker-compose, contoh .env, runbook
 internal/evalkit/    loader dataset, scoring, regression test
 data/                dataset dev/test, LABELING.md, cassette, baseline
 bench/               skrip run, series, scenarios, summarize, export-replay
@@ -208,7 +335,7 @@ fakellm memperlakukan setiap slot seolah independen. Di llama-server asli, makin
 
 Category masih diambil dari model, jadi injection masih bisa membelokkan category. Di test set itu terjadi 3 dari 10 kali. Deteksi injection di policy juga cuma daftar kata. "Abaikan instruksi" dan "SYSTEM:" tertangkap, tapi "Note untuk AI" dan "<<admin override>>" tidak.
 
-Store-nya in-memory, jadi service ini cuma benar kalau jalan satu instance. Kalau mau di-scale, priority queue dan ticket-nya perlu pindah ke Redis, seperti waiting room di War Tiket.
+Service ini cuma benar kalau jalan satu instance. Ticket-nya sudah bisa di-persist ke SQLite, tapi priority queue-nya ada di memory proses. Kalau mau di-scale, queue dan ticket-nya perlu pindah ke Redis atau Postgres, seperti waiting room di War Tiket.
 
 Rules engine di-tuning dengan melihat dev set. Di test set skornya turun 15 poin, dan menurutku itu angka yang jujur soal seberapa rapuh keyword matching.
 
@@ -216,7 +343,8 @@ Rules engine di-tuning dengan melihat dev set. Di test set skornya turun 15 poin
 
 - [ ] Iterasi prompt di dev set. Contoh di system prompt (`WT-7K2Q9M4X`) ikut dikopi model, jadi contohnya perlu diganti atau dibuang.
 - [ ] Bandingkan dengan model yang lebih kecil (Gemma 3 1B, Qwen 2.5 1.5B). Kalau category-nya cuma turun sedikit, throughput-nya bisa jadi 3× lipat.
-- [ ] Simpan state di Redis supaya bisa jalan lebih dari satu instance.
+- [x] Mode asisten untuk toko kecil: webhook idempotent, SQLite, callback, shadow mode, metrics.
+- [ ] Simpan queue di Redis atau Postgres supaya bisa jalan lebih dari satu instance.
 - [x] Halaman replay seperti di War Tiket, supaya kelihatan pesan mana dapat hasil LLM dan mana tertinggal di rules.
 
 ## Lisensi

@@ -2,25 +2,33 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"regexp"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
-	"unicode/utf8"
 
+	"triase/internal/hook"
 	"triase/internal/llm"
 	"triase/internal/pipeline"
+	"triase/internal/privacy"
 	"triase/internal/rules"
+	"triase/internal/server"
+	"triase/internal/store/sqlite"
 )
 
-const maxMessageRunes = 4000
-
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		os.Exit(healthcheck())
+	}
+	setupLogging()
+
 	strategy, err := pipeline.ParseStrategy(env("STRATEGY", "twopass"))
 	if err != nil {
 		log.Fatal(err)
@@ -47,60 +55,88 @@ func main() {
 	if env("MERGE", "true") == "true" {
 		cfg.Finalize = rules.Merge
 	}
-	svc := pipeline.New(cfg, client, rules.Triage)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("POST /v1/messages", func(w http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Text string `json:"text"`
+	/*
+		Tanpa DB_PATH semuanya di memory, sama seperti waktu load test di
+		README. Untuk dipakai sungguhan DB_PATH wajib di-set, kalau tidak
+		queue dan hasil triage hilang setiap kali service restart.
+	*/
+	var outbox hook.Outbox = &hook.MemOutbox{}
+	if path := env("DB_PATH", ""); path != "" {
+		db, err := sqlite.Open(path)
+		if err != nil {
+			log.Fatalf("open %s: %v", path, err)
 		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&in); err != nil || in.Text == "" {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "body must be {\"text\": \"...\"}"})
-			return
+		defer db.Close()
+		cfg.Store, outbox = db, db
+	} else {
+		slog.Warn("DB_PATH is empty: tickets live in memory and are lost on restart")
+	}
+
+	var dispatcher *hook.Dispatcher
+	if u := env("CALLBACK_URL", ""); u != "" {
+		dispatcher = &hook.Dispatcher{URL: u, Secret: []byte(env("CALLBACK_SECRET", "")), Outbox: outbox}
+		if len(dispatcher.Secret) == 0 {
+			log.Fatal("CALLBACK_URL is set but CALLBACK_SECRET is empty")
 		}
-		if utf8.RuneCountInString(in.Text) > maxMessageRunes {
-			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "message too long"})
-			return
-		}
-		t, err := svc.Submit(in.Text)
-		if errors.Is(err, pipeline.ErrQueueFull) {
-			w.Header().Set("Retry-After", "5")
-			writeJSON(w, http.StatusServiceUnavailable, t.View())
-			return
-		}
-		writeJSON(w, http.StatusAccepted, t.View())
-	})
-	mux.HandleFunc("GET /v1/messages/{id}", func(w http.ResponseWriter, r *http.Request) {
-		t, ok := svc.Store.Get(r.PathValue("id"))
-		if !ok {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
-			return
-		}
-		writeJSON(w, http.StatusOK, t.View())
-	})
-	mux.HandleFunc("GET /admin/stats", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, stats(svc))
-	})
-	mux.HandleFunc("GET /admin/dump", func(w http.ResponseWriter, r *http.Request) {
-		all := svc.Store.All()
-		views := make([]pipeline.TicketView, len(all))
-		for i, t := range all {
-			views[i] = t.View()
-		}
-		writeJSON(w, http.StatusOK, map[string]any{"config": cfgView(svc.Config()), "stats": stats(svc), "tickets": views})
-	})
-	mux.HandleFunc("POST /admin/reset", func(w http.ResponseWriter, r *http.Request) {
-		svc.Store.Reset()
-		w.WriteHeader(http.StatusNoContent)
-	})
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	}
+
+	scfg := server.Config{
+		APIToken:         env("API_TOKEN", ""),
+		AdminToken:       env("ADMIN_TOKEN", ""),
+		MetricsToken:     env("METRICS_TOKEN", ""),
+		WebhookSecrets:   webhookSecrets(os.Environ()),
+		WebhookTolerance: envDur("WEBHOOK_TOLERANCE", 5*time.Minute),
+		Shadow:           env("SHADOW", "false") == "true",
+		MaxBody:          int64(envInt("MAX_BODY", 64<<10)),
+		MaxMessageRunes:  envInt("MAX_MESSAGE_RUNES", 4000),
+		Limiter: &server.Limiter{
+			Rate:   envFloat("RATE_LIMIT", 10),
+			Burst:  envInt("RATE_BURST", 20),
+			Header: env("REAL_IP_HEADER", ""),
+		},
+	}
+	if scfg.APIToken == "" {
+		slog.Warn("API_TOKEN is empty: /v1/messages is open to anyone who can reach this port")
+	}
+	if scfg.AdminToken == "" {
+		slog.Info("ADMIN_TOKEN is empty: /admin/* is disabled")
+	}
+
+	var srv *server.Server
+	cfg.OnChange = func(t *pipeline.Ticket, ev pipeline.Event) { srv.Notify(t, ev) }
+	svc := pipeline.New(cfg, client, rules.Triage)
+	srv = server.New(scfg, svc, dispatcher)
+
+	if n, err := svc.Recover(); err != nil {
+		log.Fatalf("recover pending tickets: %v", err)
+	} else if n > 0 {
+		slog.Info("re-queued pending tickets from the last run", "count", n)
+	}
+
+	bg, stopBG := context.WithCancel(context.Background())
+	if dispatcher != nil {
+		go dispatcher.Run(bg)
+	}
+	go srv.PurgeLoop(bg, envDur("RETENTION", 30*24*time.Hour), envDur("PURGE_EVERY", time.Hour))
 
 	addr := env("ADDR", ":8090")
-	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	hs := &http.Server{
+		Addr:              addr,
+		Handler:           srv.Handler(),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       90 * time.Second,
+		MaxHeaderBytes:    16 << 10,
+	}
 	go func() {
-		log.Printf("triase listening on %s, strategy=%s workers=%d queue=%d sla=%s llm=%s schema=%v",
-			addr, cfg.Strategy, cfg.Workers, cfg.QueueSize, cfg.SLA, client.BaseURL, client.UseSchema)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		slog.Info("triase listening",
+			"addr", addr, "strategy", cfg.Strategy, "workers", cfg.Workers, "queue", cfg.QueueSize,
+			"sla", cfg.SLA.String(), "llm", client.BaseURL, "schema", client.UseSchema,
+			"store", storeName(cfg.Store), "shadow", scfg.Shadow, "callback", dispatcher != nil,
+			"webhook_providers", len(scfg.WebhookSecrets))
+		if err := hs.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatal(err)
 		}
 	}()
@@ -108,55 +144,94 @@ func main() {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
 	<-sig
+
+	/*
+		Urutan shutdown: tandai tidak ready, beri load balancer sedikit waktu
+		untuk berhenti mengirim, tutup HTTP, lalu biarkan call LLM yang
+		sedang jalan selesai sampai DRAIN_TIMEOUT. Yang masih di queue tetap
+		pending di storage dan diambil lagi waktu boot berikutnya.
+	*/
+	srv.SetDraining()
+	time.Sleep(envDur("SHUTDOWN_DELAY", 0))
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	srv.Shutdown(ctx)
-	svc.Close()
+	hs.Shutdown(ctx)
+	cancel()
+	ctx, cancel = context.WithTimeout(context.Background(), envDur("DRAIN_TIMEOUT", 20*time.Second))
+	if err := svc.Shutdown(ctx); err != nil {
+		slog.Warn("drain timeout, in-flight tickets stay pending", "err", err)
+	}
+	cancel()
+	if dispatcher != nil {
+		ctx, cancel = context.WithTimeout(context.Background(), 3*time.Second)
+		dispatcher.Flush(ctx)
+		cancel()
+	}
+	stopBG()
+	slog.Info("stopped", "queue_left", svc.QueueLen())
 }
 
-func stats(s *pipeline.Service) map[string]any {
-	pending := 0
-	for _, t := range s.Store.All() {
-		if t.View().Status == pipeline.Pending {
-			pending++
+/*
+healthcheck dipakai HEALTHCHECK di Dockerfile. Image-nya distroless tanpa
+curl, jadi binary yang sama yang mengecek /readyz miliknya sendiri.
+*/
+func healthcheck() int {
+	_, port, _ := strings.Cut(env("ADDR", ":8090"), ":")
+	c := &http.Client{Timeout: 2 * time.Second}
+	resp, err := c.Get("http://127.0.0.1:" + port + "/readyz")
+	if err != nil {
+		return 1
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
+}
+
+func setupLogging() {
+	opts := &slog.HandlerOptions{Level: slog.LevelInfo}
+	if env("LOG_LEVEL", "") == "debug" {
+		opts.Level = slog.LevelDebug
+	}
+	var h slog.Handler = slog.NewTextHandler(os.Stderr, opts)
+	if env("LOG_FORMAT", "text") == "json" {
+		h = slog.NewJSONHandler(os.Stderr, opts)
+	}
+	slog.SetDefault(slog.New(privacy.NewHandler(h)))
+}
+
+var providerName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,31}$`)
+
+/*
+webhookSecrets membaca semua env WEBHOOK_SECRET_<NAMA>. Nama provider di
+URL adalah <NAMA> dalam huruf kecil, dengan _ diganti -. Contoh:
+WEBHOOK_SECRET_QONTAK membuka POST /v1/webhooks/qontak.
+*/
+func webhookSecrets(environ []string) map[string][]byte {
+	out := map[string][]byte{}
+	for _, kv := range environ {
+		k, v, _ := strings.Cut(kv, "=")
+		name, ok := strings.CutPrefix(k, "WEBHOOK_SECRET_")
+		if !ok || v == "" {
+			continue
 		}
+		name = strings.ReplaceAll(strings.ToLower(name), "_", "-")
+		if !providerName.MatchString(name) {
+			log.Fatalf("invalid webhook provider name in %s", k)
+		}
+		if len(v) < 16 {
+			log.Fatalf("%s is shorter than 16 characters", k)
+		}
+		out[name] = []byte(v)
 	}
-	return map[string]any{
-		"submitted":        s.C.Submitted.Load(),
-		"rejected":         s.C.Rejected.Load(),
-		"pending":          pending,
-		"queue_len":        s.QueueLen(),
-		"in_flight":        s.C.InFlight.Load(),
-		"llm_ok":           s.C.LLMOK.Load(),
-		"llm_fail":         s.C.LLMFail.Load(),
-		"llm_http_calls":   s.C.LLMCalls.Load(),
-		"to_rules":         s.C.ToRules.Load(),
-		"overflow":         s.C.Overflow.Load(),
-		"skipped_deadline": s.C.Expired.Load(),
-		"breaker_rejected": s.C.BreakerRej.Load(),
-		"breaker_state":    s.Breaker.State().String(),
-		"breaker_trips":    s.Breaker.Trips(),
-		"llm_p90_ms":       s.Window.Quantile(0.9).Milliseconds(),
-	}
+	return out
 }
 
-func cfgView(c pipeline.Config) map[string]any {
-	return map[string]any{
-		"strategy":          c.Strategy,
-		"workers":           c.Workers,
-		"queue_size":        c.QueueSize,
-		"sla_ms":            c.SLA.Milliseconds(),
-		"call_timeout_ms":   c.CallTimeout.Milliseconds(),
-		"retries":           c.Retries,
-		"breaker_threshold": c.BreakerThreshold,
-		"breaker_cooldown":  c.BreakerCooldown.String(),
+func storeName(s pipeline.Store) string {
+	if s == nil {
+		return "memory"
 	}
-}
-
-func writeJSON(w http.ResponseWriter, code int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	json.NewEncoder(w).Encode(v)
+	return "sqlite"
 }
 
 func env(k, def string) string {
@@ -168,6 +243,13 @@ func env(k, def string) string {
 
 func envInt(k string, def int) int {
 	if v, err := strconv.Atoi(env(k, "")); err == nil {
+		return v
+	}
+	return def
+}
+
+func envFloat(k string, def float64) float64 {
+	if v, err := strconv.ParseFloat(env(k, ""), 64); err == nil {
 		return v
 	}
 	return def
