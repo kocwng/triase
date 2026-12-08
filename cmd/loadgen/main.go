@@ -119,7 +119,7 @@ func main() {
 	var llmStats map[string]any
 	getJSON(*llmURL+"/stats", &llmStats)
 
-	rep := score(results, dump.Tickets, sla)
+	rep := score(results, dump.Tickets, sla, *rate)
 	rep.Label = *label
 	rep.Strategy = fmt.Sprint(cfg["strategy"])
 	rep.Config = cfg
@@ -181,12 +181,10 @@ type Bucket struct {
 	Nothing int `json:"nothing"`
 }
 
-func score(results []sent, tickets []pipeline.TicketView, sla time.Duration) Report {
+func score(results []sent, tickets []pipeline.TicketView, sla time.Duration, rate float64) Report {
 	byID := map[string]pipeline.TicketView{}
-	var t0 int64 = 1<<63 - 1
 	for _, t := range tickets {
 		byID[t.ID] = t
-		t0 = min(t0, t.ReceivedNs)
 	}
 	var rep Report
 	var items []evalkit.Item
@@ -219,10 +217,12 @@ func score(results []sent, tickets []pipeline.TicketView, sla time.Duration) Rep
 				}
 			}
 		}
-		sec := 0
-		if ok {
-			sec = int((t.ReceivedNs - t0) / int64(time.Second))
-		}
+		/*
+			Detik di timeline diambil dari jadwal kirim (pesan ke-i dikirim di i/rate),
+			bukan dari received_unix_ns. Jam dinding bisa lompat kalau Mac sleep,
+			sedangkan jadwal kirim memakai monotonic clock.
+		*/
+		sec := int(float64(i) / rate)
 		b := timeline[sec]
 		if b == nil {
 			b = &Bucket{Second: sec}

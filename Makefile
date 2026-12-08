@@ -1,4 +1,4 @@
-.PHONY: build test model eval-rules eval-llm bench series chaos
+.PHONY: build test model eval-rules eval-llm bench series chaos replay
 
 STRATEGY ?= twopass
 RATE     ?= 10
@@ -28,3 +28,6 @@ bench: build       ## One run: make bench STRATEGY=twopass
 
 series: build      ## All four strategies, RUNS times each, interleaved
 	./bench/series.sh $(RUNS) $(RATE) $(N) $(SPEED) $(SLOTS) $(SLA) "$(CHAOS)" $(LABEL)
+
+replay:            ## Regenerate docs/data.js for the replay page from data/ and results-published/
+	go run ./bench/export-replay

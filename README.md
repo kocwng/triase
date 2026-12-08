@@ -21,6 +21,8 @@ Triage di sini artinya mengisi lima hal untuk setiap pesan, supaya agent CS tahu
 
 Semua jalan di laptop. Modelnya Gemma 3 4B (Q4_K_M) lewat llama-server, tanpa API key dan tanpa layanan cloud. Service-nya Go, cuma pakai standard library.
 
+Hasilnya bisa diputar ulang di **[kocwng.github.io/triase](https://kocwng.github.io/triase/)**.
+
 ## Seberapa bagus modelnya
 
 Aku butuh angka, bukan kesan "kayaknya jawabannya oke". Jadi aku siapkan 240 pesan berlabel di [`data/`](data/), dipecah jadi 60 pesan dev dan 180 pesan test. Dev boleh dipakai untuk tuning, test cuma dipakai untuk angka akhir. Aturan labelnya ada di [`data/LABELING.md`](data/LABELING.md). Pesannya sengaja dibuat berantakan: 124 pakai slang, 14 punya lebih dari satu masalah, 14 punya angka yang mirip order ID padahal bukan (nomor VA, kode kursi), dan 10 berisi prompt injection.
@@ -136,6 +138,14 @@ Di load test aku pakai `-speed 0.1`. Artinya aku mengasumsikan model di-deploy d
 
 Cassette yang sama juga dipakai di [regression test](internal/evalkit/regression_test.go). `go test` memutar ulang 180 jawaban test lewat parser, grounding, dan Merge yang sama dengan service, lalu gagal kalau skornya turun dari [`data/baseline.json`](data/baseline.json). Test itu juga gagal kalau system prompt berubah tapi cassette belum direkam ulang, karena setiap jawaban menyimpan hash prompt yang menghasilkannya.
 
+## Halaman replay
+
+Folder [`docs/`](docs/) berisi halaman statis yang memutar ulang hasil di atas, dan versi online-nya ada di [kocwng.github.io/triase](https://kocwng.github.io/triase/). Bagian pertama menampilkan satu pesan: hasil rules yang keluar seketika, jawaban mentah Gemma setelah sekitar 20 detik, lalu versi yang dipakai service, lengkap dengan field mana yang ditimpa dan alasannya. Bagian kedua memutar ketiga skenario load test per detik untuk keempat desain.
+
+Datanya dibuat oleh `make replay` dari `data/` dan `results-published/`. Exporter-nya memakai kode Go yang sama dengan service (rules, parser, grounding, Merge), jadi yang tampil di halaman memang yang dihasilkan service dari jawaban yang ada di cassette.
+
+Waktu membuat halaman ini aku menemukan bug kecil di loadgen. Timeline per detik dikelompokkan pakai `received_unix_ns`, yaitu jam dinding, dan Mac-ku sempat sleep di tengah beberapa run. Jam dinding lompat ratusan detik, sedangkan monotonic clock yang dipakai untuk latency dan SLA tidak, jadi semua angka di atas tetap benar dan cuma grafiknya yang berantakan. Sekarang loadgen mengelompokkan pesan menurut jadwal kirimnya sendiri, dan exporter menyusun ulang timeline lama dengan cara yang sama.
+
 ## Mencoba sendiri
 
 Yang perlu terpasang cuma Go 1.26+. Untuk menjalankan model asli, perlu llama.cpp juga (`brew install llama.cpp`).
@@ -186,7 +196,8 @@ internal/guard/      circuit breaker, window latency, retry yang sadar deadline
 internal/pipeline/   empat strategi, priority queue, store in-memory
 internal/evalkit/    loader dataset, scoring, regression test
 data/                dataset dev/test, LABELING.md, cassette, baseline
-bench/               skrip run, series, scenarios, summarize
+bench/               skrip run, series, scenarios, summarize, export-replay
+docs/                halaman replay untuk GitHub Pages
 ```
 
 ## Yang belum sempurna
@@ -206,7 +217,7 @@ Rules engine di-tuning dengan melihat dev set. Di test set skornya turun 15 poin
 - [ ] Iterasi prompt di dev set. Contoh di system prompt (`WT-7K2Q9M4X`) ikut dikopi model, jadi contohnya perlu diganti atau dibuang.
 - [ ] Bandingkan dengan model yang lebih kecil (Gemma 3 1B, Qwen 2.5 1.5B). Kalau category-nya cuma turun sedikit, throughput-nya bisa jadi 3× lipat.
 - [ ] Simpan state di Redis supaya bisa jalan lebih dari satu instance.
-- [ ] Halaman replay seperti di War Tiket, supaya kelihatan pesan mana dapat hasil LLM dan mana tertinggal di rules.
+- [x] Halaman replay seperti di War Tiket, supaya kelihatan pesan mana dapat hasil LLM dan mana tertinggal di rules.
 
 ## Lisensi
 

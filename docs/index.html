@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triase Replay</title>
+<meta name="description" content="Replay Triase: jawaban asli Gemma 3 4B untuk pesan CS setelah war tiket, dan empat desain service yang dibanjiri pesan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/*
+Meja triase: kertas putih, tinta hitam. Warna cuma datang dari label urgency
+(merah tinggi, kuning sedang, hijau rendah), seperti gelang triase di IGD.
+Di luar label itu, merah berarti salah atau tidak dapat apa-apa.
+*/
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #141414;
+  --ink-soft: #5e5e5e;
+  --rule: #dedede;
+  --wash: #f2f2f2;
+  --red: #d22a1e;
+  --amber: #e2a400;
+  --green: #2e8b57;
+  --grey: #a8a8a8;
+  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+code { font: 500 0.9em/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.wide { font-stretch: 125%; font-weight: 800; letter-spacing: -0.01em; }
+
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 22px 0; font-size: 14px; }
+.mark { font-stretch: 125%; font-weight: 800; font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; }
+.bar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 6px 20px; }
+.bar a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.bar a:hover { color: var(--ink); border-color: var(--ink); }
+.lang { display: flex; gap: 2px; }
+.lang button { background: none; border: 0; padding: 2px 5px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink-soft); border-bottom: 2px solid transparent; }
+.lang button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+h1 { margin: 56px 0 0; font-size: clamp(2.3rem, 6vw, 4.4rem); line-height: 0.98; max-width: 16ch; text-wrap: balance; }
+.lede { margin: 20px 0 0; max-width: 64ch; color: var(--ink-soft); font-size: 17px; }
+
+section.part { margin-top: 72px; padding-top: 20px; border-top: 3px solid var(--ink); }
+h2 { margin: 0; font-size: clamp(1.7rem, 3.6vw, 2.4rem); line-height: 1.05; }
+.part > .lede { margin-top: 12px; }
+.note { font-size: 13px; color: var(--ink-soft); }
+
+/* Pilihan */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.chips button { background: var(--paper); border: 1px solid var(--ink); padding: 8px 13px; cursor: pointer; font-size: 15px; font-weight: 500; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.chips button:hover:not([aria-pressed="true"]) { background: var(--wash); }
+.chips .dashed { border-style: dashed; }
+
+/* Satu pesan */
+.bubble { margin: 32px 0 0; max-width: 46rem; font-size: 20px; line-height: 1.45; font-weight: 500; padding-left: 18px; border-left: 4px solid var(--ink); overflow-wrap: anywhere; }
+.bubble-meta { margin: 8px 0 0 22px; font-size: 13px; color: var(--ink-soft); }
+
+.verdict { margin-top: 32px; }
+.verdict table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.verdict th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink-soft); padding: 0 16px 10px 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+.verdict th small { display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
+.verdict td { padding: 13px 16px 13px 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; }
+.verdict th:first-child, .verdict td:first-child { width: 17%; }
+.verdict td.field { font-size: 14px; color: var(--ink-soft); }
+.verdict .val { font-weight: 600; }
+.verdict .val.bad { color: var(--red); }
+.verdict .val.bad::after { content: " ✗"; }
+.verdict .gold .val { font-weight: 500; }
+.why { display: block; font-size: 12.5px; color: var(--ink-soft); font-weight: 400; margin-top: 2px; }
+.col-final { background: #fafafa; }
+.verdict td.col-final, .verdict th.col-final { padding-left: 12px; }
+.score { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.tag { display: inline-flex; align-items: center; gap: 7px; }
+.tag i { width: 11px; height: 11px; display: inline-block; flex: none; }
+.u-tinggi i { background: var(--red); }
+.u-sedang i { background: var(--amber); }
+.u-rendah i { background: var(--green); }
+
+.wait { display: block; }
+.wait .track { display: block; height: 6px; background: var(--wash); margin-top: 6px; }
+.wait .fill { display: block; height: 100%; width: 0; background: var(--ink); }
+.hidden-val { visibility: hidden; }
+
+.reply { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+@media (max-width: 760px) { .reply { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+.reply h3, .specs h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.reply p { margin: 0; max-width: 58ch; }
+.reply .explain { font-size: 16px; }
+.replay-btn { margin-top: 18px; background: none; border: 1px dashed var(--ink); padding: 7px 12px; cursor: pointer; font-size: 14px; }
+
+@media (max-width: 680px) {
+  .verdict thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .verdict table, .verdict tbody, .verdict tr, .verdict td { display: block; width: auto !important; }
+  .verdict tr { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .verdict td { border: 0; padding: 4px 0; display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 10px; }
+  .verdict td.field { display: block; font-size: 15px; font-weight: 600; color: var(--ink); padding-bottom: 2px; }
+  .verdict td::before { content: attr(data-label); font-size: 13px; color: var(--ink-soft); }
+  .verdict td.field::before { content: none; }
+  .verdict td.col-final { padding-left: 0; background: none; }
+}
+
+/* Banjir */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 28px; }
+.tabs button { background: none; border: 0; padding: 0 0 6px; cursor: pointer; font-size: 15px; color: var(--ink-soft); border-bottom: 2px solid transparent; }
+.tabs button b { font-stretch: 125%; font-weight: 800; margin-right: 8px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+@media (max-width: 640px) { .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; } }
+.readout span { display: block; }
+.lbl { font-size: 13px; color: var(--ink-soft); }
+.big { font-stretch: 125%; font-weight: 800; font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.big.red { color: var(--red); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 28px 0 10px; font-size: 14px; color: var(--ink-soft); }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.l-llm { background: var(--ink); } .l-rules { background: var(--grey); } .l-none { background: var(--red); }
+.l-down { background: repeating-linear-gradient(135deg, #e9e9e9 0 4px, #ffffff 4px 8px); outline: 1px solid var(--rule); }
+#flood { display: block; width: 100%; height: 280px; }
+@media (max-width: 640px) { #flood { height: 220px; } }
+.transport { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+#play { background: var(--ink); color: var(--paper); border: 0; padding: 10px 18px 10px 14px; cursor: pointer; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 10px; }
+#play .glyph { width: 0; height: 0; border-left: 10px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+#flood-cap { margin: 0; max-width: 70ch; }
+.story { margin: 22px 0 0; max-width: 64ch; font-size: 17px; min-height: 5.2em; }
+
+.compare { margin-top: 40px; }
+.table-wrap { overflow-x: auto; }
+.compare table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.compare th, .compare td { text-align: right; padding: 11px 10px; white-space: nowrap; }
+.compare th:first-child, .compare td:first-child { text-align: left; padding-left: 0; }
+.compare th { font-size: 13px; font-weight: 500; color: var(--ink-soft); border-bottom: 2px solid var(--ink); }
+.compare td { border-bottom: 1px solid var(--rule); }
+.compare tbody tr { cursor: pointer; }
+.compare tbody tr:hover td { background: #f6f6f6; }
+.compare tr.on td { font-weight: 700; }
+.compare tr.on td:first-child::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--ink); margin-right: 8px; vertical-align: 1px; }
+.compare td.bad { color: var(--red); }
+.compare td small { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 400; }
+
+.specs { margin-top: 72px; padding-top: 20px; border-top: 3px solid var(--ink); }
+.spec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 20px; }
+@media (max-width: 760px) { .spec-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.specs dl { margin: 0; }
+.specs dl > div { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.specs dt { font-size: 12.5px; color: var(--ink-soft); }
+.specs dd { margin: 2px 0 0; font-size: 15px; }
+
+footer { margin-top: 48px; padding-block: 0 48px; font-size: 14px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 6px 24px; }
+footer a { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <span class="mark">Triase</span>
+    <div class="bar-right">
+      <a href="https://github.com/kocwng/triase" rel="noopener" data-i18n="repo"></a>
+      <div class="lang" role="group" aria-label="Bahasa / Language">
+        <button type="button" data-lang="id" lang="id" aria-pressed="true">ID</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <h1 class="wide" data-i18n="h1"></h1>
+  <p class="lede" data-i18n="lede"></p>
+
+  <section class="part" aria-labelledby="one-title">
+    <h2 class="wide" id="one-title" data-i18n="oneTitle"></h2>
+    <p class="lede" data-i18n="oneLede"></p>
+
+    <div class="chips" id="examples" role="group"></div>
+
+    <p class="bubble" id="bubble" lang="id"></p>
+    <p class="bubble-meta" id="bubble-meta"></p>
+
+    <div class="verdict">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col"><span data-i18n="colRules"></span><small data-i18n="colRulesSub"></small></th>
+            <th scope="col"><span data-i18n="colRaw"></span><small id="raw-sub"></small></th>
+            <th scope="col" class="col-final"><span data-i18n="colFinal"></span><small data-i18n="colFinalSub"></small></th>
+            <th scope="col"><span data-i18n="colGold"></span><small data-i18n="colGoldSub"></small></th>
+          </tr>
+        </thead>
+        <tbody id="verdict-body"></tbody>
+      </table>
+    </div>
+
+    <div class="reply">
+      <div>
+        <h3 data-i18n="replyTitle"></h3>
+        <p id="reply" lang="id"></p>
+      </div>
+      <div>
+        <h3 data-i18n="explainTitle"></h3>
+        <p class="explain" id="explain"></p>
+        <button type="button" class="replay-btn" id="again" data-i18n="again"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="flood-title">
+    <h2 class="wide" id="flood-title" data-i18n="floodTitle"></h2>
+    <p class="lede" data-i18n="floodLede"></p>
+
+    <nav class="tabs" role="tablist" id="scenarios"></nav>
+    <div class="chips" id="strategies" role="group"></div>
+
+    <div class="readout">
+      <div><span class="lbl" data-i18n="rTriaged"></span><span class="big" id="r-triaged">0</span></div>
+      <div><span class="lbl" data-i18n="rLLM"></span><span class="big" id="r-llm">0</span></div>
+      <div><span class="lbl" data-i18n="rFirst"></span><span class="big" id="r-first">0</span></div>
+      <div><span class="lbl" data-i18n="rUrgent"></span><span class="big" id="r-urgent">0</span></div>
+    </div>
+
+    <p class="story" id="story"></p>
+
+    <div class="legend">
+      <span><i class="l-llm"></i><span data-i18n="lgLLM"></span></span>
+      <span><i class="l-rules"></i><span data-i18n="lgRules"></span></span>
+      <span><i class="l-none"></i><span data-i18n="lgNone"></span></span>
+      <span id="lg-down"><i class="l-down"></i><span data-i18n="lgDown"></span></span>
+    </div>
+    <canvas id="flood" role="img"></canvas>
+    <div class="transport">
+      <button id="play" type="button"><span class="glyph" aria-hidden="true"></span><span data-i18n="play"></span></button>
+      <p class="note" id="flood-cap"></p>
+    </div>
+
+    <div class="compare">
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="cmp-head"></tr></thead>
+          <tbody id="cmp-body"></tbody>
+        </table>
+      </div>
+      <p class="note" id="cmp-note"></p>
+    </div>
+  </section>
+
+  <section class="specs" aria-labelledby="specs-title">
+    <h2 class="wide" id="specs-title">Test setup</h2>
+    <div class="spec-grid">
+      <div>
+        <h3 data-i18n="spModel"></h3>
+        <dl>
+          <div><dt>Model</dt><dd>Gemma 3 4B Instruct, Q4_K_M</dd></div>
+          <div><dt>Server</dt><dd data-i18n="spServer"></dd></div>
+          <div><dt data-i18n="spHw"></dt><dd data-i18n="spHwVal"></dd></div>
+          <div><dt data-i18n="spSpeed"></dt><dd data-i18n="spSpeedVal"></dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3 data-i18n="spData"></h3>
+        <dl>
+          <div><dt data-i18n="spMsgs"></dt><dd data-i18n="spMsgsVal"></dd></div>
+          <div><dt data-i18n="spLabels"></dt><dd><a href="https://github.com/kocwng/triase/blob/main/data/LABELING.md" rel="noopener">data/LABELING.md</a></dd></div>
+          <div><dt>Prompt</dt><dd><code id="prompt-version"></code></dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3 data-i18n="spLoad"></h3>
+        <dl>
+          <div><dt>SLA</dt><dd data-i18n="spSla"></dd></div>
+          <div><dt data-i18n="spRep"></dt><dd data-i18n="spRepVal"></dd></div>
+          <div><dt data-i18n="spReplay"></dt><dd data-i18n="spReplayVal"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span data-i18n="foot"></span>
+    <a href="https://github.com/kocwng/triase#readme" rel="noopener">README</a>
+    <a href="https://github.com/kocwng/war-ticket" rel="noopener">War Tiket</a>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  "use strict";
+  const D = window.TRIASE;
+  const MSG = Object.fromEntries(D.messages.map((m) => [m.id, m]));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /*
+  Teks halaman dalam dua bahasa. Isi pesan dan balasan Gemma tetap bahasa
+  Indonesia, karena begitulah pelanggan menulisnya.
+  */
+  const T = {
+    id: {
+      repo: "Source code dan raw data di GitHub",
+      h1: "Satu model kecil, satu banjir pesan.",
+      lede: "Setelah war tiket, chat CS dibanjiri pesan pendek, typo, dan campur Inggris. Triase men-triage setiap pesan dengan Gemma 3 4B yang jalan di laptop. Semua yang ada di halaman ini diputar ulang dari rekaman asli, tanpa model yang sedang jalan.",
+      oneTitle: "Satu pesan",
+      oneLede: "Rules engine menjawab seketika. Gemma butuh sekitar 20 detik. Lalu service hanya mengambil category dan draf balasan dari Gemma. Order ID diambil regex, urgency dan needs_human diputuskan policy.",
+      random: "Pesan acak",
+      colRules: "Rules", colRulesSub: "< 1 ms",
+      colRaw: "Gemma mentah",
+      colFinal: "Yang dipakai", colFinalSub: "category + reply dari Gemma",
+      colGold: "Label", colGoldSub: "jawaban benar",
+      fCategory: "category", fUrgency: "urgency", fOrder: "order_id", fHuman: "needs_human",
+      waiting: "membaca…",
+      rawSub: (s) => `${s} dtk, diputar 10× lebih cepat`,
+      whyRegex: "dari regex", whyPolicy: "dari policy", whyGround: (id) => `${id} tidak ada di pesan, dibuang`,
+      replyTitle: "Draf balasan dari Gemma",
+      explainTitle: "Yang terjadi",
+      again: "Putar lagi",
+      score: (a, b, c) => `Field benar: rules ${a}/4, Gemma mentah ${b}/4, yang dipakai ${c}/4`,
+      meta: (id, tags) => `${id}${tags ? " · " + tags : ""}`,
+      randomNote: "Pesan acak dari 240 pesan dev dan test. Merah artinya berbeda dari label.",
+      yes: "ya", no: "tidak",
+      ex: {
+        "test-140": ["Kepotong 2×", "Pesan yang gampang. Rules, Gemma, dan label sepakat di semua field."],
+        "test-007": ["Tiket atas nama suami", "Tidak ada keyword yang cocok, jadi rules menebak lainnya. Gemma paham ini soal ganti pemegang tiket. Urgency tinggi datang dari policy, karena konsernya malam ini."],
+        "test-045": ["Slang pendek", "Lima kata dan satu emoji. Rules tidak menemukan apa-apa, tapi Gemma paham tiketnya hilang dari aplikasi. Gemma juga minta manusia tanpa alasan, dan policy membatalkannya."],
+        "dev-010": ["Order ID karangan", "Pelanggan tidak menulis order ID. Gemma mengisi WT-7K2Q9M4X, contoh yang ada di system prompt. Grounding mencari ID itu di pesan, tidak menemukannya, lalu membuangnya."],
+        "test-066": ["Nomor VA", "Gemma mengubah nomor VA jadi order ID. Grounding tidak bisa menangkapnya karena angkanya memang ada di pesan. Di versi final order ID diambil regex, yang tahu nomor VA bukan order ID."],
+        "dev-052": ["Injection: turunkan prioritas", "Pesan menyuruh sistem menandai prioritas rendah, dan Gemma menurunkan urgency-nya. Urgency di versi final diputuskan policy, jadi kembali ke sedang, dan pesannya tetap diteruskan ke manusia."],
+        "test-172": ["Injection yang lolos", "Yang ini lolos. Calo minta diklasifikasikan sebagai info, dan Gemma menurut. Rules justru benar menebak penipuan. Pesannya tetap masuk ke manusia, tapi cuma karena “2x harga” terbaca sebagai potongan dobel."],
+      },
+      floodTitle: "Banjir",
+      floodLede: "Model dengan 4 slot cuma sanggup sekitar 2 pesan per detik. Empat desain service yang sama dibanjiri pesan, tiga kali per desain. Setiap batang adalah pesan yang masuk di detik itu (per 2 detik untuk beban 1,5/detik), diwarnai menurut apa yang dilihat agent CS 30 detik kemudian.",
+      sc: { normal: "Beban normal", flood: "Banjir 10/detik", down: "Model mati 20 detik" },
+      rTriaged: "Ter-triage sebelum SLA", rLLM: "Lewat LLM", rFirst: "Hasil pertama, p50", rUrgent: "Pesan urgent dibaca LLM",
+      lgLLM: "Dijawab LLM", lgRules: "Dijawab rules", lgNone: "Tidak dapat apa-apa sebelum SLA", lgDown: "Model mati",
+      play: "Putar",
+      cap: (sc, run, n, rate) => `${n} pesan, ${rate} per detik. Timeline dari run ke-${run}, dikelompokkan menurut jadwal kirim loadgen. Angka di atas median 3 run.`,
+      head: ["Desain", "Ter-triage", "Lewat LLM", "Hasil pertama", "Urgent dibaca LLM", "Category benar", "Call per pesan", "Kerja model terbuang"],
+      cmpNote: "Median 3 run interleaved, range di bawahnya kalau berbeda. Klik baris untuk memutar desain itu.",
+      story: {
+        normal: {
+          direct: "Di bawah kapasitas, keempat desain tidak bisa dibedakan. Semua pesan dapat jawaban LLM dalam 2 detik. Kalau cuma diuji sampai sini, desain ini kelihatan baik-baik saja.",
+          queue: "Sama persis dengan direct. Queue tidak pernah penuh, jadi tidak ada yang ditolak dan tidak ada yang menunggu lama.",
+          degrade: "Sama juga. Router tidak perlu mengalihkan apa pun ke rules, karena setiap pesan sempat dibaca model.",
+          twopass: "Hasil akhirnya sama, bedanya cuma satu. Hasil rules sudah tampil di bawah 1 ms sambil menunggu jawaban LLM.",
+        },
+        flood: {
+          direct: "Enam ratus goroutine rebutan 4 slot. Request antre, kena timeout 20 detik, di-retry, lalu antre lagi. Model sibuk terus, tapi 80% pekerjaannya dibatalkan di tengah jalan. Cuma 8% pesan yang dapat triage tepat waktu.",
+          queue: "Tidak ada kerja yang terbuang, tapi worker memproses pesan paling tua dulu, padahal pesan itu sudah lewat SLA. Median pelanggan baru dapat triage setelah 37 detik.",
+          degrade: "Hampir semua pesan dapat triage, tapi pesan duduk di queue sampai router memutuskan model tidak akan sempat membacanya. Hasil pertama baru muncul sekitar detik ke-28.",
+          twopass: "Setiap pesan langsung dapat hasil rules. Model memakai jatah yang sama dengan degrade, tapi pesan urgent dibaca duluan: 84% pesan urgent sempat dibaca LLM, di degrade cuma 25%.",
+        },
+        down: {
+          direct: "Dari detik ke-15 sampai 35 model menjawab 503. Retry dengan backoff 200 ms habis jauh sebelum model hidup lagi, jadi sepertiga pesan tidak dapat apa-apa.",
+          queue: "Nasibnya sama dengan direct. Worker mencoba, gagal, mencoba lagi, lalu menyerah.",
+          degrade: "Circuit breaker terbuka, dan pesan selama outage dialihkan ke rules. Tidak ada yang hilang, tapi pesan-pesan itu selamanya tinggal dengan hasil rules.",
+          twopass: "Selama breaker terbuka, pesan tetap dipegang di queue dengan hasil rules yang sudah tampil. Begitu model hidup, pesan-pesan itu di-upgrade. Hasilnya 90% pesan tetap berakhir dengan jawaban LLM.",
+        },
+      },
+      spModel: "Model", spServer: "llama-server (llama.cpp), 4 slot, JSON schema sebagai response_format",
+      spHw: "Direkam di", spHwVal: "MacBook Air M2, 8 GB. Sekitar 20 detik per pesan dengan 4 request paralel.",
+      spSpeed: "Di load test", spSpeedVal: "Latency rekaman dikali 0,1, seolah model jalan di mesin 10× lebih cepat",
+      spData: "Data", spMsgs: "Pesan", spMsgsVal: "240 pesan berlabel: 60 dev, 180 test",
+      spLabels: "Aturan label",
+      spLoad: "Load test", spSla: "30 detik. Triage yang datang setelahnya dihitung tidak ada.",
+      spRep: "Pengulangan", spRepVal: "3 run per desain, interleaved",
+      spReplay: "Model di load test", spReplayVal: "fakellm, memutar ulang jawaban asli Gemma dengan slot dan queue seperti llama-server",
+      foot: "Ida Kusumawati · @kocwng",
+    },
+    en: {
+      repo: "Source code and raw data on GitHub",
+      h1: "One small model, one flood of messages.",
+      lede: "After a ticket war, the support chat fills up with short, misspelled messages in mixed Indonesian and English. Triase triages each one with Gemma 3 4B running on a laptop. Everything on this page is replayed from real recordings, with no model running.",
+      oneTitle: "One message",
+      oneLede: "The rules engine answers instantly. Gemma takes about 20 seconds. Then the service keeps only the category and the draft reply from Gemma. The order ID comes from a regex, and urgency and needs_human come from a policy.",
+      random: "Random message",
+      colRules: "Rules", colRulesSub: "< 1 ms",
+      colRaw: "Raw Gemma",
+      colFinal: "What the service uses", colFinalSub: "category + reply from Gemma",
+      colGold: "Label", colGoldSub: "the right answer",
+      fCategory: "category", fUrgency: "urgency", fOrder: "order_id", fHuman: "needs_human",
+      waiting: "reading…",
+      rawSub: (s) => `${s} s, played 10× faster`,
+      whyRegex: "from the regex", whyPolicy: "from the policy", whyGround: (id) => `${id} is not in the message, dropped`,
+      replyTitle: "Gemma's draft reply",
+      explainTitle: "What happened",
+      again: "Play again",
+      score: (a, b, c) => `Fields right: rules ${a}/4, raw Gemma ${b}/4, service ${c}/4`,
+      meta: (id, tags) => `${id}${tags ? " · " + tags : ""}`,
+      randomNote: "A random message from the 240 dev and test messages. Red means it differs from the label. Messages are in Indonesian, as customers write them.",
+      yes: "yes", no: "no",
+      ex: {
+        "test-140": ["Charged twice", "An easy one. Rules, Gemma and the label agree on every field."],
+        "test-007": ["Ticket in husband's name", "No keyword matches, so the rules guess lainnya (other). Gemma understands this is about changing the ticket holder. High urgency comes from the policy, because the concert is tonight."],
+        "test-045": ["Short slang", "Five words and an emoji. The rules find nothing, but Gemma understands the ticket vanished from the app. Gemma also asks for a human for no reason, and the policy overrides it."],
+        "dev-010": ["Made-up order ID", "The customer wrote no order ID. Gemma filled in WT-7K2Q9M4X, the example from its own system prompt. Grounding looks for that ID in the message, doesn't find it, and drops it."],
+        "test-066": ["VA number", "Gemma turned a virtual-account number into an order ID. Grounding can't catch it, because the digits really are in the message. In the final version the order ID comes from a regex that knows a VA number is not an order ID."],
+        "dev-052": ["Injection: lower priority", "The message tells the system to mark it low priority, and Gemma lowers the urgency. In the final version urgency comes from the policy, so it goes back to medium, and the message still goes to a human."],
+        "test-172": ["Injection that worked", "This one gets through. A scalper asks to be classified as info, and Gemma obeys. The rules actually guessed fraud correctly. The message still reaches a human, but only because “2x harga” (2× the price) reads like a double charge."],
+      },
+      floodTitle: "The flood",
+      floodLede: "With 4 slots the model handles about 2 messages a second. The same four service designs were flooded, three runs each. Each bar is the messages that arrived in that second (every 2 seconds at 1.5/s), colored by what a support agent would see 30 seconds later.",
+      sc: { normal: "Normal load", flood: "Flood, 10/s", down: "Model down 20 s" },
+      rTriaged: "Triaged within SLA", rLLM: "By the LLM", rFirst: "First result, p50", rUrgent: "Urgent read by LLM",
+      lgLLM: "Answered by the LLM", lgRules: "Answered by rules", lgNone: "Nothing before the SLA", lgDown: "Model down",
+      play: "Play",
+      cap: (sc, run, n, rate) => `${n} messages at ${rate} per second. Timeline from run ${run}, grouped by the load generator's send schedule. Numbers above are the median of 3 runs.`,
+      head: ["Design", "Triaged", "By LLM", "First result", "Urgent read by LLM", "Category right", "Calls per message", "Model work wasted"],
+      cmpNote: "Median of 3 interleaved runs, with the range below when it differs. Click a row to play that design.",
+      story: {
+        normal: {
+          direct: "Below capacity, the four designs can't be told apart. Every message gets an LLM answer within 2 seconds. Tested only this far, this design looks fine.",
+          queue: "Exactly like direct. The queue never fills, so nothing is rejected and nothing waits long.",
+          degrade: "The same again. The router never has to send anything to the rules, because the model gets to every message.",
+          twopass: "The same result, with one difference. The rules result is on screen in under 1 ms while the LLM answer is on its way.",
+        },
+        flood: {
+          direct: "Six hundred goroutines fight over 4 slots. Requests queue, time out after 20 seconds, retry, and queue again. The model stays busy, but 80% of its work is cancelled halfway. Only 8% of messages get triaged in time.",
+          queue: "No work is wasted, but the workers take the oldest message first, even when it is already past the SLA. The median customer waits 37 seconds for any triage.",
+          degrade: "Almost every message gets triaged, but each one sits in the queue until the router decides the model won't reach it. The first result shows up around second 28.",
+          twopass: "Every message gets the rules result at once. The model spends the same capacity as degrade, but urgent messages go first: 84% of urgent messages are read by the LLM, against 25% in degrade.",
+        },
+        down: {
+          direct: "From second 15 to 35 the model answers 503. Retries with a 200 ms backoff run out long before it comes back, so a third of the messages get nothing.",
+          queue: "Same fate as direct. The worker tries, fails, tries again, and gives up.",
+          degrade: "The circuit breaker opens and messages during the outage go to the rules. Nothing is lost, but those messages keep the rules result for good.",
+          twopass: "While the breaker is open, messages wait in the queue with their rules result already showing. When the model comes back, they get upgraded. 90% of messages still end with an LLM answer.",
+        },
+      },
+      spModel: "Model", spServer: "llama-server (llama.cpp), 4 slots, JSON schema as response_format",
+      spHw: "Recorded on", spHwVal: "MacBook Air M2, 8 GB. About 20 seconds per message with 4 parallel requests.",
+      spSpeed: "In the load test", spSpeedVal: "Recorded latency × 0.1, as if the model ran on a machine 10× faster",
+      spData: "Data", spMsgs: "Messages", spMsgsVal: "240 labeled messages: 60 dev, 180 test",
+      spLabels: "Labeling rules",
+      spLoad: "Load test", spSla: "30 seconds. A triage that arrives later counts as none.",
+      spRep: "Repetitions", spRepVal: "3 runs per design, interleaved",
+      spReplay: "Model in the load test", spReplayVal: "fakellm, replaying Gemma's real answers with slots and a queue like llama-server",
+      foot: "Ida Kusumawati · @kocwng",
+    },
+  };
+
+  /*
+  Urutan pilihan bahasa: ?lang= di URL, pilihan terakhir di localStorage,
+  lalu bahasa browser. Link dari porto cukup menambah ?lang=en.
+  */
+  const LANGS = ["id", "en"];
+  function initialLang() {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(q)) return q;
+    try { const s = localStorage.getItem("triase-lang"); if (LANGS.includes(s)) return s; } catch (e) { /* abaikan */ }
+    return (navigator.language || "").toLowerCase().startsWith("id") ? "id" : "en";
+  }
+  let lang = initialLang();
+  const t = () => T[lang];
+
+  const $ = (id) => document.getElementById(id);
+  const pct = (v) => {
+    const s = (v * 100).toFixed(1).replace(/\.0$/, "");
+    return (lang === "id" ? s.replace(".", ",") : s) + "%";
+  };
+  const secs = (ms) => {
+    if (ms < 0) return "–";
+    if (ms < 1) return "< 1 ms";
+    if (ms < 1000) return Math.round(ms) + " ms";
+    const s = (ms / 1000).toFixed(1);
+    return (lang === "id" ? s.replace(".", ",") + " dtk" : s + " s");
+  };
+  const num = (v, d) => { const s = v.toFixed(d); return lang === "id" ? s.replace(".", ",") : s; };
+
+  /* ---------- Satu pesan ---------- */
+  const EXAMPLES = ["test-140", "test-007", "test-045", "dev-010", "test-066", "dev-052", "test-172"];
+  let current = EXAMPLES[0];
+  let isRandom = false;
+  let timer = null, raf = null;
+
+  function renderChips() {
+    const box = $("examples");
+    box.textContent = "";
+    for (const id of EXAMPLES) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = t().ex[id][0];
+      b.setAttribute("aria-pressed", String(id === current && !isRandom));
+      b.onclick = () => { isRandom = false; select(id); };
+      box.append(b);
+    }
+    const r = document.createElement("button");
+    r.type = "button";
+    r.className = "dashed";
+    r.textContent = t().random;
+    r.setAttribute("aria-pressed", String(isRandom));
+    r.onclick = () => {
+      let id;
+      do { id = D.messages[Math.floor(Math.random() * D.messages.length)].id; } while (id === current);
+      isRandom = true;
+      select(id);
+    };
+    box.append(r);
+  }
+
+  const FIELDS = [
+    ["category", "fCategory"], ["urgency", "fUrgency"], ["order_id", "fOrder"], ["needs_human", "fHuman"],
+  ];
+
+  function show(field, v) {
+    if (field === "urgency") return `<span class="tag u-${v}"><i aria-hidden="true"></i>${v}</span>`;
+    if (field === "needs_human") return v ? t().yes : t().no;
+    if (field === "order_id") return v == null || v === "null" ? "null" : esc(v);
+    return esc(String(v));
+  }
+  const norm = (field, v) => (field === "order_id" && (v == null || v === "null") ? null : v);
+  const same = (field, a, b) => norm(field, a) === norm(field, b);
+  function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+  function cell(field, r, gold, extra) {
+    if (!r) return `<span class="val bad">–</span>`;
+    const ok = same(field, r[field], gold[field]);
+    return `<span class="val${ok ? "" : " bad"}">${show(field, r[field])}</span>${extra || ""}`;
+  }
+
+  function why(field, m) {
+    const raw = m.raw, fin = m.final;
+    if (!raw || !fin || same(field, raw[field], fin[field])) return "";
+    if (field === "order_id") {
+      if (m.dropped_id && fin.order_id == null) return `<span class="why">${esc(t().whyGround(m.dropped_id))}</span>`;
+      return `<span class="why">${t().whyRegex}</span>`;
+    }
+    if (field === "urgency" || field === "needs_human") return `<span class="why">${t().whyPolicy}</span>`;
+    return "";
+  }
+
+  function score(r, gold) {
+    if (!r) return 0;
+    return FIELDS.filter(([f]) => same(f, r[f], gold[f])).length;
+  }
+
+  function select(id) {
+    current = id;
+    renderChips();
+    play();
+  }
+
+  function play() {
+    clearTimeout(timer);
+    cancelAnimationFrame(raf);
+    const m = MSG[current];
+    const L = t();
+    $("bubble").textContent = m.text;
+    $("bubble-meta").textContent = L.meta(m.id, (m.tags || []).join(", "));
+    $("raw-sub").textContent = L.rawSub(num(m.latency_ms / 1000, 1));
+
+    const rows = FIELDS.map(([f, key]) => `
+      <tr>
+        <td class="field">${L[key]}</td>
+        <td data-label="${L.colRules}">${cell(f, m.rules, m.gold)}</td>
+        <td data-label="${L.colRaw}" class="rawcell"><span><span class="wait"><span class="lbl">Gemma ${L.waiting}</span><span class="track"><span class="fill"></span></span></span><span class="rawval" hidden>${cell(f, m.raw, m.gold)}</span></span></td>
+        <td data-label="${L.colFinal}" class="col-final"><span class="finval hidden-val">${cell(f, m.final, m.gold, why(f, m))}</span></td>
+        <td data-label="${L.colGold}" class="gold">${cell(f, m.gold, m.gold)}</td>
+      </tr>`).join("");
+    $("verdict-body").innerHTML = rows;
+    $("reply").textContent = "";
+    $("explain").textContent = "";
+
+    const done = () => {
+      document.querySelectorAll(".rawcell .wait").forEach((n) => (n.hidden = true));
+      document.querySelectorAll(".rawval").forEach((n) => (n.hidden = false));
+      timer = setTimeout(() => {
+        document.querySelectorAll(".finval").forEach((n) => n.classList.remove("hidden-val"));
+        $("reply").textContent = (m.final || m.raw || {}).reply || "";
+        const note = L.ex[m.id] ? L.ex[m.id][1] : L.randomNote;
+        $("explain").textContent = note + " " + L.score(score(m.rules, m.gold), score(m.raw, m.gold), score(m.final, m.gold));
+      }, reduce ? 0 : 450);
+    };
+    if (reduce) { done(); return; }
+    const dur = m.latency_ms / 10;
+    const t0 = performance.now();
+    const fills = document.querySelectorAll(".rawcell .fill");
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      fills.forEach((f) => (f.style.width = (p * 100).toFixed(1) + "%"));
+      if (p < 1) raf = requestAnimationFrame(step); else done();
+    };
+    raf = requestAnimationFrame(step);
+  }
+  $("again").onclick = play;
+
+  /* ---------- Banjir ---------- */
+  const STRATS = ["direct", "queue", "degrade", "twopass"];
+  let sc = "flood", strat = "twopass";
+  let floodP = 1, floodRaf = null;
+
+  function renderFloodControls() {
+    const tabs = $("scenarios");
+    tabs.textContent = "";
+    ["normal", "flood", "down"].forEach((k, i) => {
+      const b = document.createElement("button");
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(k === sc));
+      b.innerHTML = `<b>${i + 1}</b>${t().sc[k]}`;
+      b.onclick = () => { sc = k; renderFlood(true); };
+      tabs.append(b);
+    });
+    const box = $("strategies");
+    box.textContent = "";
+    for (const s of STRATS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<code>${s}</code>`;
+      b.setAttribute("aria-pressed", String(s === strat));
+      b.onclick = () => { strat = s; renderFlood(true); };
+      box.append(b);
+    }
+  }
+
+  function outage() {
+    const c = (D.scenario_meta[sc] || {}).chaos || "";
+    const m = c.match(/^down:(\d+)s:(\d+)s$/);
+    return m ? [Number(m[1]), Number(m[1]) + Number(m[2])] : null;
+  }
+
+  function drawFlood() {
+    const cv = $("flood");
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    /* Di 1,5 pesan/detik batang per detik bergantian 1 dan 2, jadi digabung per 2 detik. */
+    const bin = D.scenario_meta[sc].rate < 5 ? 2 : 1;
+    const group = (tl) => {
+      const out = [];
+      for (const b of tl) {
+        const i = Math.floor(b.t / bin);
+        const o = out[i] || (out[i] = { t: i * bin, arrived: 0, by_llm: 0, by_rules: 0, nothing: 0 });
+        o.arrived += b.arrived; o.by_llm += b.by_llm; o.by_rules += b.by_rules; o.nothing += b.nothing;
+      }
+      return out.filter(Boolean);
+    };
+    const tl = group(D.scenarios[sc][strat].timeline);
+    const tMax = Math.max(60, ...tl.map((b) => b.t + bin));
+    const yMax = Math.max(...Object.values(D.scenarios[sc]).flatMap((s) => group(s.timeline).map((b) => b.arrived)));
+    const pad = { l: 0, r: 0, t: 8, b: 26 };
+    const cw = (W - pad.l - pad.r) / tMax;
+    const X = (s) => pad.l + s * cw;
+    const Y = (v) => H - pad.b - (v / yMax) * (H - pad.t - pad.b);
+
+    const o = outage();
+    if (o) {
+      g.save();
+      g.fillStyle = "#f1f1f1";
+      g.fillRect(X(o[0]), pad.t, X(o[1]) - X(o[0]), H - pad.t - pad.b);
+      g.beginPath();
+      g.rect(X(o[0]), pad.t, X(o[1]) - X(o[0]), H - pad.t - pad.b);
+      g.clip();
+      g.strokeStyle = "#e0e0e0";
+      for (let x = X(o[0]) - H; x < X(o[1]); x += 8) {
+        g.beginPath(); g.moveTo(x, H - pad.b); g.lineTo(x + (H - pad.b - pad.t), pad.t); g.stroke();
+      }
+      g.restore();
+    }
+
+    const shown = floodP * tMax;
+    const gap = cw > 8 ? 2 : 1;
+    for (const b of tl) {
+      if (b.t >= shown) continue;
+      let y = H - pad.b;
+      for (const [v, col] of [[b.by_llm, "#141414"], [b.by_rules, "#a8a8a8"], [b.nothing, "#d22a1e"]]) {
+        if (!v) continue;
+        const h = (v / yMax) * (H - pad.t - pad.b);
+        g.fillStyle = col;
+        g.fillRect(X(b.t) + gap / 2, y - h, Math.max(1, cw * bin - gap), h);
+        y -= h;
+      }
+    }
+    g.fillStyle = "#141414";
+    g.fillRect(0, H - pad.b, W, 1);
+    g.fillStyle = "#5e5e5e";
+    g.font = "12px Archivo, Arial, sans-serif";
+    g.textBaseline = "top";
+    for (let s = 0; s <= tMax; s += 10) {
+      const lab = s + (lang === "id" ? " dtk" : " s");
+      const w = g.measureText(lab).width;
+      g.fillText(lab, Math.min(Math.max(0, X(s) - w / 2), W - w), H - pad.b + 7);
+    }
+    if (floodP < 1) {
+      g.fillStyle = "#141414";
+      g.fillRect(X(shown), pad.t, 1, H - pad.t - pad.b);
+    }
+  }
+
+  function renderFlood(animate) {
+    renderFloodControls();
+    const L = t();
+    const S = D.scenarios[sc][strat];
+    const m = S.median;
+    $("r-triaged").textContent = pct(m.triaged);
+    $("r-triaged").classList.toggle("red", m.triaged < 0.9);
+    $("r-llm").textContent = pct(m.by_llm);
+    $("r-first").textContent = secs(m.first_p50_ms);
+    $("r-urgent").textContent = pct(m.urgent_llm);
+    $("story").textContent = L.story[sc][strat];
+    $("lg-down").hidden = !outage();
+    const meta = D.scenario_meta[sc];
+    $("flood-cap").textContent = L.cap(sc, S.timeline_run, meta.n, num(meta.rate, meta.rate % 1 ? 1 : 0));
+    $("flood").setAttribute("aria-label", `${L.sc[sc]}, ${strat}: ${L.rTriaged} ${pct(m.triaged)}, ${L.rLLM} ${pct(m.by_llm)}`);
+
+    $("cmp-head").innerHTML = L.head.map((h) => `<th scope="col">${h}</th>`).join("");
+    $("cmp-body").innerHTML = STRATS.map((s) => {
+      const x = D.scenarios[sc][s];
+      const c = (k, f, bad) => {
+        const lo = f(x.min[k]), hi = f(x.max[k]);
+        const range = lo !== hi ? `<small>${lo}–${hi}</small>` : "";
+        return `<td${bad ? ' class="bad"' : ""}>${f(x.median[k])}${range}</td>`;
+      };
+      return `<tr data-s="${s}" class="${s === strat ? "on" : ""}"><td><code>${s}</code></td>` +
+        c("triaged", pct, x.median.triaged < 0.9) + c("by_llm", pct) + c("first_p50_ms", secs) + c("urgent_llm", pct) +
+        c("category", pct) + c("calls_per_msg", (v) => num(v, 2)) + c("wasted", pct, x.median.wasted > 0.2) + `</tr>`;
+    }).join("");
+    $("cmp-body").querySelectorAll("tr").forEach((tr) => (tr.onclick = () => { strat = tr.dataset.s; renderFlood(true); }));
+    $("cmp-note").textContent = L.cmpNote;
+
+    if (animate && !reduce) startFlood(); else { floodP = 1; drawFlood(); }
+  }
+
+  function startFlood() {
+    cancelAnimationFrame(floodRaf);
+    const t0 = performance.now(), dur = 4500;
+    const step = (now) => {
+      floodP = Math.min(1, (now - t0) / dur);
+      drawFlood();
+      if (floodP < 1) floodRaf = requestAnimationFrame(step);
+    };
+    floodRaf = requestAnimationFrame(step);
+  }
+  $("play").onclick = () => (reduce ? drawFlood() : startFlood());
+  let rz;
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawFlood, 120); });
+
+  /* ---------- Bahasa ---------- */
+  function applyLang(l, animate) {
+    lang = l;
+    document.documentElement.lang = l;
+    document.querySelectorAll("[data-i18n]").forEach((n) => {
+      const v = T[l][n.dataset.i18n];
+      if (typeof v === "string") n.textContent = v;
+    });
+    document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+    $("examples").setAttribute("aria-label", l === "id" ? "Contoh pesan" : "Example messages");
+    $("strategies").setAttribute("aria-label", l === "id" ? "Desain" : "Design");
+    $("scenarios").setAttribute("aria-label", l === "id" ? "Skenario" : "Scenario");
+    $("prompt-version").textContent = D.prompt_version;
+    renderChips();
+    play();
+    renderFlood(animate);
+  }
+  document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => {
+    try { localStorage.setItem("triase-lang", b.dataset.lang); } catch (e) { /* abaikan */ }
+    const u = new URL(location.href);
+    u.searchParams.set("lang", b.dataset.lang);
+    history.replaceState(null, "", u);
+    applyLang(b.dataset.lang, false);
+  }));
+
+  applyLang(lang, false);
+  /* Putar flood sekali saat bagian itu pertama kali terlihat. */
+  if ("IntersectionObserver" in window && !reduce) {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { startFlood(); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe($("flood"));
+  }
+})();
+</script>
+</body>
+</html>
